@@ -179,10 +179,18 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
 .tg:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;z-index:50;max-width:calc(100% - 32px)}
 .mtop{display:none}
+.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+.scrim[hidden]{display:none!important}
+.scrim:not([hidden]){display:block}
+.menub{display:none}
+@media(max-width:899px){.menub{display:grid}}
+@media(prefers-reduced-motion:reduce){.side{transition:none!important}}
 @media(max-width:899px){
   body{overflow:auto}
   .app{display:block;height:auto;padding:0}
-  .side{display:none}
+  .side{display:flex;position:fixed;top:0;left:0;bottom:0;width:min(300px,82vw);z-index:60;border-radius:0 16px 16px 0;padding-top:max(20px,env(safe-area-inset-top,0px));padding-left:max(14px,env(safe-area-inset-left,0px));transform:translateX(-105%);transition:transform .25s ease;box-shadow:0 0 50px rgba(0,0,0,.6)}
+  .side.open{transform:none}
+  .scrim{display:block}
   .mtop{display:flex;align-items:center;gap:8px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top,0px));background:var(--hero)}
   .mtop .logo{padding:0;font-size:18px;flex:1}
   .main{border-radius:0;overflow:visible;padding-bottom:150px}
@@ -211,13 +219,15 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
 <body>
 <script>document.documentElement.dataset.mode="relax"</script>
 <div class="mtop">
+  <button class="ib menub" id="menuBtn" aria-label="Apri il menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="logo"><i></i>Relax e Palestra</div>
   <button class="ib" id="sBtn2" aria-label="Cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <button class="ib" id="upBtn2" aria-label="Carica musica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></button>
   <button class="ib" id="fxBtn2" aria-label="Impostazioni audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
 </div>
 <div class="app">
-  <nav class="side" aria-label="Libreria">
+  <div class="scrim" id="scrim" hidden></div>
+<nav class="side" id="side" aria-label="Libreria">
     <div class="logo"><i></i>Relax e Palestra</div>
     <div class="sl">La tua libreria</div>
     <button class="nav" data-go="secMine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Brani</button>
@@ -480,6 +490,10 @@ async function importFile(file){try{const head=await file.slice(0,12).arrayBuffe
   if(add&&src.relax.type!='file')src.relax={type:'file',i:0};renderLists();showIdle();
   toast(add+(add==1?' canzone importata':' canzoni importate')+(skip?' ('+skip+' già presenti)':''))}catch(e){toast('Non riesco a leggere il file')}}
 $('expBtn').onclick=exportAll;$('impFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
+function setMenu(o){$('side').classList.toggle('open',o);$('scrim').hidden=!o;$('menuBtn').setAttribute('aria-expanded',o)}
+$('menuBtn').onclick=()=>setMenu(!$('side').classList.contains('open'));$('scrim').onclick=()=>setMenu(false);
+$('side').addEventListener('click',e=>{if(e.target.closest('button')&&matchMedia('(max-width:899px)').matches)setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')setMenu(false)});
 function removeSong(m,i){const f=mine[m][i];if(!f)return;const was=src[m].type=='file'&&src[m].i==i;mine[m].splice(i,1);try{URL.revokeObjectURL(f.url)}catch(e){}dbDel(f.id);
   if(src[m].type=='file'&&src[m].i>i)src[m].i--;
   if(was){if(mine[m].length)pick(m,{type:'file',i:Math.min(i,mine[m].length-1)});else{if(playing&&m==mode)stop();src[m]={type:'gen',k:''};renderLists();showIdle()}}else renderLists()}
