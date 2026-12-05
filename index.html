@@ -67,7 +67,13 @@ button{font:inherit}
 .seg button{all:unset;cursor:pointer;padding:8px 16px;border-radius:999px;font-weight:700;color:var(--mute);font-size:15px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg button:focus-visible{outline:2px solid var(--acc)}
-.search{display:flex;align-items:center;gap:8px;background:var(--raise);border-radius:999px;padding:0 6px 0 14px;height:44px;flex:1;max-width:360px;border:1px solid transparent;color:var(--mute)}
+#searchView{padding:20px 28px 40px}
+.shead{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.shead h2{margin:0;font-size:32px;letter-spacing:-.02em}
+.sfilt{margin:14px 0 6px}
+.scount{color:var(--mute);font-size:14px;margin:8px 0}
+.wt .tag{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--ink);margin-left:6px;vertical-align:2px}
+.search{display:flex;align-items:center;gap:8px;background:var(--raise);border-radius:999px;padding:0 8px 0 16px;height:52px;max-width:640px;border:1px solid transparent;color:var(--mute)}
 .search:focus-within{border-color:var(--ink);color:var(--ink)}
 .search svg{width:20px;height:20px;flex:none}
 .search input{all:unset;flex:1;font-size:16px;color:var(--ink);min-width:0}
@@ -184,7 +190,7 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
   .status{justify-content:center}
   .actions{padding:12px 16px;flex-wrap:wrap}
   .seg{margin-left:0;order:-1;width:100%;justify-content:center}
-  .search{order:5;max-width:none;flex-basis:100%}
+  #searchView{padding:14px 16px 160px}
   .seg button{flex:1;text-align:center}
   .sec{padding:6px 16px 18px}
   footer{padding:8px 16px 24px}
@@ -204,6 +210,7 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
 <script>document.documentElement.dataset.mode="relax"</script>
 <div class="mtop">
   <div class="logo"><i></i>Relax e Palestra</div>
+  <button class="ib" id="sBtn2" aria-label="Cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <button class="ib" id="upBtn2" aria-label="Carica musica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></button>
   <button class="ib" id="fxBtn2" aria-label="Impostazioni audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
 </div>
@@ -212,6 +219,7 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
     <div class="logo"><i></i>Relax e Palestra</div>
     <div class="sl">La tua libreria</div>
     <button class="nav" data-go="secWeb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Brani</button>
+    <button class="nav" id="nSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Cerca</button>
     <button class="nav" data-go="secMine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>Le mie canzoni</button>
     <button class="nav" data-go="secGen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h3l3-8 4 16 4-12 2 4h4"/></svg>Suoni generati</button>
     <button class="nav" data-go="secTimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Timer</button>
@@ -220,6 +228,7 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
   </nav>
 
   <main class="main" id="main">
+  <div id="homeView">
     <div class="hero">
       <div class="stage" id="stage"><canvas id="cv"></canvas></div>
       <div class="htxt">
@@ -234,7 +243,6 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
       <button class="play" id="playBtn" aria-label="Avvia"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M7 4l14 8-14 8z"/></svg></button>
       <button class="ib" id="prevBtn" aria-label="Brano precedente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
       <button class="ib" id="nextBtn" aria-label="Brano successivo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" placeholder="Cerca brani, album, suoni…" autocomplete="off" aria-label="Cerca"><button type="button" id="qX" aria-label="Cancella ricerca" hidden>×</button></label>
       <div class="seg" role="group" aria-label="Modalità">
         <button id="mRelax" aria-pressed="true">Relax massaggio</button>
         <button id="mGym" aria-pressed="false">Palestra</button>
@@ -311,6 +319,19 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
       </section>
     </div>
     <footer>Brani musicali: Kevin MacLeod (incompetech.com), licenza CC BY 4.0, ospitati su Internet Archive. Suoni generati: creati dal vivo nel browser. Le tue canzoni restano sul tuo dispositivo. Tieni lo schermo acceso durante l'uso dal telefono.</footer>
+  </div>
+  <div id="searchView" hidden>
+    <div class="shead">
+      <button class="ib" id="sBack" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2>Cerca</h2>
+    </div>
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" placeholder="Cerca brani, album, suoni…" autocomplete="off" aria-label="Cerca"><button type="button" id="qX" aria-label="Cancella ricerca" hidden>×</button></label>
+    <div class="chips sfilt" id="sFilt">
+      <button class="chip" data-f="all" aria-pressed="true">Tutto</button><button class="chip" data-f="relax" aria-pressed="false">Relax</button><button class="chip" data-f="gym" aria-pressed="false">Palestra</button><button class="chip" data-f="mine" aria-pressed="false">Le mie canzoni</button><button class="chip" data-f="gen" aria-pressed="false">Suoni generati</button>
+    </div>
+    <p class="scount" id="sCount"></p>
+    <div class="wlist" id="sRes"></div>
+  </div>
   </main>
 </div>
 
@@ -411,7 +432,7 @@ const energyCut=()=>{const e=+$('energy').value/100;return 400+e*e*15000};
 
 /* ---------- library ---------- */
 const LIB={relax:MOODS,gym:STYLES};
-function renderLists(){try{updHero()}catch(e){}setTimeout(applyQ,0);
+function renderLists(){try{updHero()}catch(e){}if($('searchView')&&!$('searchView').hidden)setTimeout(renderSearch,0);
   ['relax','gym'].forEach(m=>{const c=m[0],cur=src[m];
     $(c+'Web').innerHTML=WEB[m].map((w,i)=>{const on=cur.type=='web'&&cur.i==i;return `<button class="wt" data-w="${i}" aria-pressed="${on}"><span class="cov" style="background:${covBg(w.t)}">${on&&playing?'▶':''}</span><b>${w.t}<small>${w.a}</small></b><em>${fmt(w.d)}</em></button>`}).join('');
     $(c+'Tracks').innerHTML=Object.entries(LIB[m]).map(([k,t])=>`<button class="trk" data-k="${k}" aria-pressed="${cur.type=='gen'&&cur.k==k}"><b>${t.name}</b><span>${t.d}</span></button>`).join('');
@@ -611,17 +632,30 @@ $('mRelax').onclick=()=>setMode('relax');$('mGym').onclick=()=>setMode('gym');
 
 function updHero(){const r=mode=='relax',tot=WEB[mode].reduce((a,w)=>a+w.d,0);$('hTitle').textContent=r?'Relax massaggio':'Palestra';
   $('hMeta').innerHTML='<b>Kevin MacLeod</b> · '+WEB[mode].length+' brani, circa '+String(Math.round(tot/3600*10)/10).replace('.',',')+' ore'+(mine[mode].length?' · '+mine[mode].length+' tue canzoni':'');
-  if($('q'))setTimeout(applyQ,0)}
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.go+(mode=='relax'?'r':'g'));if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+  }
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeSearch();const el=$(b.dataset.go+(mode=='relax'?'r':'g'));if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
 function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
-function applyQ(){const q=norm($('q').value.trim()),c=mode[0];$('qX').hidden=!q;
-  const test=el=>!q||norm(el.textContent).includes(q);let tot=0;
-  [[c+'Web','.wt'],[c+'Mine','.mrow'],[c+'Tracks','.trk']].forEach(([id,sel])=>{const box=$(id);let n=0;box.querySelectorAll(sel).forEach(el=>{const ok=test(el);el.hidden=!ok;if(ok)n++});tot+=n;
-    let nr=box.querySelector('.nores');if(q&&!n&&id.endsWith('Web')){if(!nr){nr=document.createElement('p');nr.className='nores';box.appendChild(nr)}nr.textContent='Nessun brano trovato per «'+$('q').value.trim()+'».'}else if(nr)nr.remove();
-    const sec=box.closest('.sec');if(sec&&!id.endsWith('Web'))sec.classList.toggle('nomatch',!!q&&!n)});
-  document.querySelectorAll('[data-show="'+mode+'"] .sec').forEach(sec=>{if(!sec.querySelector('#'+c+'Web,#'+c+'Mine,#'+c+'Tracks'))sec.classList.toggle('nomatch',!!q)})}
-$('q').addEventListener('input',applyQ);$('q').addEventListener('keydown',e=>{if(e.key=='Enter'){const f=document.querySelector('[data-show="'+mode+'"] .wt:not([hidden]),[data-show="'+mode+'"] .mrow:not([hidden]) .trk,[data-show="'+mode+'"] #'+mode[0]+'Tracks .trk:not([hidden])');if(f){f.click();if(!playing)start()}}if(e.key=='Escape'){$('q').value='';applyQ()}});
-$('qX').onclick=()=>{$('q').value='';applyQ();$('q').focus()};
+function applyQ(){}
+let sF='all';
+function sItems(){const out=[];['relax','gym'].forEach(m=>{WEB[m].forEach((w,i)=>out.push({m,k:m,src:{type:'web',i},t:w.t,a:'Kevin MacLeod · '+w.a,d:w.d,c:covBg(w.t)}));
+  mine[m].forEach((f,i)=>out.push({m,k:'mine',src:{type:'file',i},t:f.name,a:'La mia canzone',c:f.art?`center/cover url(${f.art})`:covBg(f.name)}));
+  Object.entries(LIB[m]).forEach(([k,L])=>out.push({m,k:'gen',src:{type:'gen',k},t:L.name,a:'Suono generato · '+L.d,c:covBg(L.name)}))});return out}
+let sList=[];
+function renderSearch(){const q=norm($('q').value.trim());$('qX').hidden=!q;
+  sList=sItems().filter(x=>(sF=='all'||x.k==sF)&&(!q||norm(x.t+' '+x.a).includes(q)));
+  const cur=src[mode];
+  $('sRes').innerHTML=sList.length?sList.map((x,n)=>{const on=x.m==mode&&cur.type==x.src.type&&(x.src.type=='gen'?cur.k==x.src.k:cur.i==x.src.i);
+    return `<button class="wt" data-n="${n}" aria-pressed="${on}"><span class="cov" style="background:${x.c}">${on&&playing?'▶':''}</span><b>${esc(x.t)}<i class="tag">${x.m=='relax'?'Relax':'Palestra'}</i><small>${esc(x.a)}</small></b><em>${x.d?fmt(x.d):''}</em></button>`}).join('')
+    :`<p class="nores">Nessun risultato per «${esc($('q').value.trim())}».</p>`;
+  $('sCount').textContent=sList.length+(sList.length==1?' risultato':' risultati')}
+function openSearch(){$('homeView').hidden=true;$('searchView').hidden=false;$('nSearch').setAttribute('aria-pressed','true');$('main').scrollTop=0;window.scrollTo(0,0);renderSearch();setTimeout(()=>$('q').focus(),50)}
+function closeSearch(){$('searchView').hidden=true;$('homeView').hidden=false;$('nSearch').setAttribute('aria-pressed','false')}
+$('nSearch').onclick=openSearch;$('sBtn2').onclick=()=>$('searchView').hidden?openSearch():closeSearch();$('sBack').onclick=closeSearch;
+$('q').addEventListener('input',renderSearch);
+$('q').addEventListener('keydown',e=>{if(e.key=='Enter'){const b=$('sRes').querySelector('.wt');if(b)b.click()}if(e.key=='Escape'){$('q').value='';renderSearch()}});
+$('qX').onclick=()=>{$('q').value='';renderSearch();$('q').focus()};
+$('sFilt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;sF=b.dataset.f;$('sFilt').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c==b));renderSearch()};
+$('sRes').onclick=e=>{const b=e.target.closest('.wt');if(!b)return;const x=sList[+b.dataset.n];if(!x)return;if(x.m!=mode)setMode(x.m);pick(x.m,x.src);if(!playing)start();setTimeout(renderSearch,60)};
 $('upBtn2').onclick=()=>$('upBtn').click();
 ['fxBtn','fxBtn2','fxBtn3'].forEach(id=>$(id).onclick=()=>{$('sheet').hidden=!$('sheet').hidden;if(!$('sheet').hidden){drawEq();$('sheetX').focus()}});
 $('sheetX').onclick=()=>$('sheet').hidden=true;
