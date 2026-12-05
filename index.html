@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f2230">
+<meta name="theme-color" content="#0a0d10">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -11,234 +11,332 @@
 <title>Relax e Palestra</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday, calm in relax mode and loud in gym mode
-   IDEA a two-mode audio device: a dusk sea for the massage room, a pulsing club light for the gym
-   PICTURE a live canvas: breathing glow + waves in relax, beat-driven bars in gym
-   COLOUR relax: deep sea #0f2230, peach #ffb38a, aqua #7fd4c8 / gym: black #0c0c0d, lime #c6ff3d, red #ff4632
+/* VOICE everyday streaming player, calm for massage and loud for the gym
+   IDEA a home music-streaming app: library sidebar, playlist header, track table, fixed player bar
+   PICTURE the spinning record in the playlist header, drawn live
+   COLOUR near-black ground, raised charcoal surfaces; relax accent peach + aqua, gym accent lime + red
    TYPE Figtree 800 + Figtree
-   LAYOUT laptop: stage left, controls right; phone: title, stage, controls */
-:root{color-scheme:dark;--bg:#0f2230;--panel:#16303f;--line:#2a4a5c;--ink:#eef6f6;--mute:#a9c3c7;--acc:#ffb38a;--acc2:#7fd4c8}
-:root[data-mode=gym]{--bg:#0c0c0d;--panel:#18181a;--line:#2e2e33;--ink:#f6f6f2;--mute:#b4b4ad;--acc:#c6ff3d;--acc2:#ff4632}
+   LAYOUT laptop: sidebar | scrolling main, player bar across the bottom; phone: top bar, header, list, mini player */
+:root{color-scheme:dark;--bg:#0a0d10;--side:#0f1317;--panel:#14191e;--raise:#1b2228;--line:#28323a;--ink:#f2f5f5;--mute:#9fb0b4;--acc:#ffb38a;--acc2:#7fd4c8;--hero:#7a4a37}
+:root[data-mode=gym]{--bg:#0a0a0b;--side:#111113;--panel:#151517;--raise:#1d1d20;--line:#2c2c31;--ink:#f6f6f2;--mute:#adada6;--acc:#c6ff3d;--acc2:#ff4632;--hero:#4a5f12}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;transition:background .6s}
-.wrap{max-width:1180px;margin:0 auto;padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:18px}
-h1{font-size:clamp(28px,4.5vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
-.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
-.seg button{all:unset;cursor:pointer;padding:10px 20px;border-radius:999px;font-weight:600;color:var(--mute);min-height:24px}
-.seg button[aria-pressed=true]{background:var(--acc);color:#111}
-.seg button:focus-visible{outline:2px solid var(--acc2)}
-.grid{display:grid;gap:20px}
-@media(min-width:880px){.grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.left{position:sticky;top:16px}}
-.stage{position:relative;border-radius:22px;overflow:hidden;background:var(--panel);border:1px solid var(--line);height:clamp(260px,46vh,460px)}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.hud{position:absolute;inset:auto 0 0 0;padding:18px 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 85%,transparent))}
-.big{font-size:clamp(40px,8vw,72px);font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.sub{color:var(--mute);font-weight:600}
-.play{all:unset;cursor:pointer;width:72px;height:72px;border-radius:50%;background:var(--acc);color:#111;display:grid;place-items:center;flex:none;transition:transform .15s}
-.play:hover{transform:scale(1.06)}.play:active{transform:scale(.96)}
-.play:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.play svg{width:30px;height:30px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
-.panel h2{font-size:18px;margin:0 0 12px;font-weight:800}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{all:unset;cursor:pointer;padding:10px 14px;border-radius:12px;border:1px solid var(--line);font-weight:600;min-height:22px;color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#111}
-.chip:focus-visible{outline:2px solid var(--acc2)}
-.chip small{display:block;font-weight:400;font-size:13px;opacity:.8}
-.row{display:flex;align-items:center;gap:12px;margin-top:12px}
-.row label{width:96px;flex:none;color:var(--mute);font-weight:600}
-.row output{width:64px;flex:none;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-input[type=range]{flex:1;accent-color:var(--acc);height:28px}
-.num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.num label{display:block;color:var(--mute);font-size:14px;font-weight:600;margin-bottom:4px}
-.num input{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.note{color:var(--mute);font-size:14px;margin:8px 0 0}
-.toggle{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;cursor:pointer}
-.toggle input{width:20px;height:20px;accent-color:var(--acc)}
-[data-show]{display:none}
-[data-mode=relax] [data-show=relax],[data-mode=gym] [data-show=gym]{display:block}
-
-.tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.trk{all:unset;cursor:pointer;display:block;padding:10px 12px;border-radius:12px;border:1px solid var(--line);color:var(--ink)}
-.trk:hover{border-color:var(--acc)}
-.trk:focus-visible{outline:2px solid var(--acc2)}
-.trk[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#111}
-.trk b{display:block;font-weight:700}
-.trk span{display:block;font-size:13px;opacity:.8}
-.mine{display:flex;flex-direction:column;gap:6px}
-.mrow{display:flex;gap:6px}
-.mrow .trk{flex:1;overflow-wrap:anywhere}
-.del{all:unset;cursor:pointer;width:44px;flex:none;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);color:var(--mute);font-size:20px}
-.del:hover{color:var(--acc2);border-color:var(--acc2)}
-.upl{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:var(--bg)}
-.ctr{display:flex;gap:10px;align-items:center;flex:none}
-.skip{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink)}
-.skip:hover{background:color-mix(in srgb,var(--ink) 24%,transparent)}
-.skip:focus-visible{outline:2px solid var(--acc)}
-.skip svg{width:20px;height:20px}
-.note a{color:var(--acc)}
-.wlist{display:flex;flex-direction:column;gap:2px;max-height:360px;overflow-y:auto;margin:0 -6px;padding:0 6px}
-.wt{all:unset;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:10px;color:var(--ink)}
-.wt:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.wt:focus-visible{outline:2px solid var(--acc2)}
-.wt[aria-pressed=true]{background:var(--acc);color:#111}
-.wt .cov{width:44px;height:44px}
-.cov{width:44px;height:44px;border-radius:6px;flex:none;display:grid;place-items:center;color:#fff;font-size:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.cov.big2{width:64px;height:64px;border-radius:8px}
-.now{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px 12px;margin-top:14px}
-.nowtop{display:flex;gap:14px;align-items:center}
-.nowtxt{min-width:0;display:flex;flex-direction:column}
-.nowtxt b{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nowtxt span{color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wavebox{position:relative;height:64px;margin-top:14px;cursor:pointer;touch-action:none}
-.wavebox:focus-visible{outline:2px solid var(--acc);border-radius:6px}
-.wavebox canvas{position:absolute;inset:0;width:100%;height:100%}
-.wtime{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:6px}
-.mini{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-.mini .prog{position:absolute;top:-1px;left:0;height:3px;width:0;background:var(--acc)}
-.mini .nowtxt b{font-size:15px}.mini .nowtxt span{font-size:13px}
-.mini .ctr{gap:6px}
-.mplay{background:var(--acc)!important;color:#111!important}
-.wrap{padding-bottom:110px!important}
-.wt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wt b small{display:block;font-weight:400;font-size:13px;opacity:.75}
-.wt em{font-style:normal;font-size:14px;opacity:.75;font-variant-numeric:tabular-nums}
-.hbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.upbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:var(--acc);color:#111;font-weight:800;min-height:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+button{font:inherit}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);gap:8px;height:calc(100% - 92px - env(safe-area-inset-bottom,0px));padding:8px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));padding-top:max(8px,env(safe-area-inset-top,0px))}
+.side{background:var(--side);border-radius:12px;padding:20px 14px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;padding:0 8px 14px}
+.logo i{width:32px;height:32px;border-radius:50%;background:conic-gradient(var(--acc),var(--acc2),var(--acc));display:grid;place-items:center}
+.logo i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--side)}
+.nav{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;color:var(--mute);font-weight:700}
+.nav:hover{color:var(--ink);background:var(--raise)}
+.nav:focus-visible{outline:2px solid var(--acc)}
+.nav[aria-pressed=true]{color:var(--ink);background:var(--raise)}
+.nav svg{width:22px;height:22px;flex:none}
+.sep{height:1px;background:var(--line);margin:10px 8px}
+.sl{font-size:13px;color:var(--mute);font-weight:700;padding:4px 12px}
+.upbtn{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:999px;background:var(--acc);color:#111;font-weight:800;margin-top:8px}
 .upbtn:hover{filter:brightness(1.08)}.upbtn:active{transform:scale(.97)}
 .upbtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .upbtn svg{width:20px;height:20px}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:30;max-width:calc(100% - 32px)}
+.main{background:var(--panel);border-radius:12px;overflow-y:auto;position:relative}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:end;padding:28px 28px 24px;background:linear-gradient(180deg,var(--hero),color-mix(in srgb,var(--hero) 35%,var(--panel)) 70%,var(--panel))}
+.stage{position:relative;width:min(260px,38vw);aspect-ratio:1;border-radius:10px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.45);background:var(--raise)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.htxt .kind{font-size:14px;font-weight:700}
+.htxt h1{font-size:clamp(34px,5.4vw,72px);line-height:1;letter-spacing:-.03em;margin:6px 0 12px;font-weight:800}
+.meta{color:color-mix(in srgb,var(--ink) 80%,transparent);font-size:15px}
+.meta b{color:var(--ink)}
+.status{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:10px}
+.big{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sub{color:color-mix(in srgb,var(--ink) 80%,transparent);font-weight:600}
+.actions{display:flex;align-items:center;gap:14px;padding:18px 28px;background:linear-gradient(180deg,color-mix(in srgb,var(--hero) 22%,var(--panel)),var(--panel))}
+.play{all:unset;cursor:pointer;width:60px;height:60px;border-radius:50%;background:var(--acc);color:#111;display:grid;place-items:center;flex:none;transition:transform .15s}
+.play:hover{transform:scale(1.06)}.play:active{transform:scale(.96)}
+.play:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.play svg{width:26px;height:26px}
+.ib{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.ib:hover{color:var(--ink);background:var(--raise)}
+.ib:focus-visible{outline:2px solid var(--acc)}
+.ib svg{width:22px;height:22px}
+.ib.on{color:var(--acc)}
+.seg{display:flex;background:var(--raise);border-radius:999px;padding:4px;margin-left:auto}
+.seg button{all:unset;cursor:pointer;padding:8px 16px;border-radius:999px;font-weight:700;color:var(--mute);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--acc)}
+.sec{padding:8px 28px 22px}
+.sec h2{font-size:24px;letter-spacing:-.02em;margin:10px 0 12px;font-weight:800}
+.thead{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;padding:0 10px 8px;border-bottom:1px solid var(--line);margin-bottom:8px;color:var(--mute);font-size:14px}
+.wlist{display:flex;flex-direction:column;gap:2px}
+.wt{all:unset;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:8px 10px;border-radius:6px;color:var(--ink)}
+.wt:hover{background:var(--raise)}
+.wt:focus-visible{outline:2px solid var(--acc2)}
+.wt[aria-pressed=true]{background:var(--raise)}
+.wt[aria-pressed=true] b{color:var(--acc)}
+.wt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wt b small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.wt em{font-style:normal;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cov{width:44px;height:44px;border-radius:4px;flex:none;display:grid;place-items:center;color:#fff;font-size:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.wt .cov{width:44px;height:44px}
+.tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.trk{all:unset;cursor:pointer;display:block;padding:14px;border-radius:10px;background:var(--raise);color:var(--ink)}
+.trk:hover{background:color-mix(in srgb,var(--raise) 80%,var(--ink))}
+.trk:focus-visible{outline:2px solid var(--acc2)}
+.trk[aria-pressed=true]{outline:2px solid var(--acc)}
+.trk b{display:block;font-weight:700}
+.trk span{display:block;font-size:13px;color:var(--mute)}
+.mine{display:flex;flex-direction:column;gap:6px}
+.mrow{display:flex;gap:6px}
+.mrow .trk{flex:1;overflow-wrap:anywhere}
 .mtrk{display:flex!important;gap:12px;align-items:center}
 .mtx{min-width:0;display:block}
-footer{color:var(--mute);font-size:14px;margin-top:8px}
+.del{all:unset;cursor:pointer;width:44px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--raise);color:var(--mute);font-size:20px}
+.del:hover{color:var(--acc2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{all:unset;cursor:pointer;padding:9px 14px;border-radius:999px;background:var(--raise);font-weight:600;color:var(--ink);font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip:focus-visible{outline:2px solid var(--acc2)}
+.chip small{display:block;font-weight:400;font-size:12px;opacity:.75}
+.upl{display:inline-flex;margin-top:10px}
+.row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.row label{width:96px;flex:none;color:var(--mute);font-weight:600}
+.row output{width:72px;flex:none;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{flex:1;accent-color:var(--acc);height:28px}
+.num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.num label{display:block;color:var(--mute);font-size:14px;font-weight:600;margin-bottom:4px}
+.num input{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.note a{color:var(--acc)}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600;cursor:pointer}
+.toggle input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px 28px}
+.box{background:var(--raise);border-radius:12px;padding:18px}
+.box h3{margin:0 0 10px;font-size:18px}
+[data-show]{display:none}
+[data-mode=relax] [data-show=relax],[data-mode=gym] [data-show=gym]{display:block}
+footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
+/* player bar */
+.player{position:fixed;left:0;right:0;bottom:0;height:calc(92px + env(safe-area-inset-bottom,0px));padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:center;background:var(--bg);z-index:20}
+.pl{display:flex;gap:12px;align-items:center;min-width:0}
+.pl .cov{width:56px;height:56px}
+.nowtxt{min-width:0;display:flex;flex-direction:column}
+.nowtxt b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowtxt span{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ctr{display:flex;gap:10px;align-items:center}
+.mplay{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.mplay:hover{transform:scale(1.06)}
+.mplay:focus-visible{outline:2px solid var(--acc)}
+.mplay svg{width:18px;height:18px}
+.prow{display:flex;align-items:center;gap:10px;width:100%;max-width:640px}
+.prow span{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;width:46px;text-align:center;flex:none}
+.wavebox{position:relative;height:30px;flex:1;cursor:pointer;touch-action:none}
+.wavebox:focus-visible{outline:2px solid var(--acc);border-radius:4px}
+.wavebox canvas{position:absolute;inset:0;width:100%;height:100%}
+.pr{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.pr input{max-width:120px}
+.mprog{display:none}
+/* audio settings sheet */
+.sheet{position:fixed;top:8px;right:8px;bottom:100px;width:min(420px,calc(100% - 16px));background:var(--raise);border:1px solid var(--line);border-radius:14px;z-index:40;overflow-y:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.sheet header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sheet h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.sheet h3{font-size:16px;margin:18px 0 8px}
+.eqfig{position:relative;height:120px;background:var(--bg);border-radius:10px;margin:8px 0 6px}
+.eqfig canvas{position:absolute;inset:0;width:100%;height:100%}
+.bands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}
+.band input{writing-mode:vertical-lr;direction:rtl;width:32px;height:130px;margin:0 auto;display:block;accent-color:var(--acc)}
+.band b{display:block;font-size:13px;margin-top:6px}
+.band span{display:block;font-size:12px;color:var(--mute)}
+.band output{display:block;font-size:13px;font-variant-numeric:tabular-nums;color:var(--acc);font-weight:700}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.sw div b{display:block}
+.sw div span{font-size:13px;color:var(--mute)}
+.tg{appearance:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:left .15s}
+.tg:checked{background:var(--acc)}
+.tg:checked::after{left:21px;background:#111}
+.tg:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;z-index:50;max-width:calc(100% - 32px)}
+.mtop{display:none}
+@media(max-width:899px){
+  body{overflow:auto}
+  .app{display:block;height:auto;padding:0}
+  .side{display:none}
+  .mtop{display:flex;align-items:center;gap:8px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top,0px));background:var(--hero)}
+  .mtop .logo{padding:0;font-size:18px;flex:1}
+  .main{border-radius:0;overflow:visible;padding-bottom:150px}
+  .hero{grid-template-columns:minmax(0,1fr);padding:16px;justify-items:center;text-align:center;background:linear-gradient(180deg,var(--hero),var(--panel))}
+  .stage{width:min(300px,78vw)}
+  .htxt{justify-self:stretch}
+  .status{justify-content:center}
+  .actions{padding:12px 16px;flex-wrap:wrap}
+  .seg{margin-left:0;order:-1;width:100%;justify-content:center}
+  .seg button{flex:1;text-align:center}
+  .sec{padding:6px 16px 18px}
+  footer{padding:8px 16px 24px}
+  .player{height:auto;grid-template-columns:minmax(0,1fr) auto;padding-top:14px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--raise) 94%,transparent);backdrop-filter:blur(10px)}
+  .pc{display:contents}
+  .pc .ctr{grid-column:2;grid-row:1}
+  .prow{grid-column:1/-1;max-width:none}
+  .pr{display:none}
+  .pl .cov{width:44px;height:44px}
+  .sheet{top:auto;left:8px;right:8px;width:auto;bottom:8px;max-height:85vh}
+}
+@media(max-width:899px) and (min-width:0){.ctr .hide-s{display:none}}
 </style>
 
 </head>
 <body>
 <script>document.documentElement.dataset.mode="relax"</script>
-<div class="wrap">
-  <header>
-    <h1>Relax e Palestra</h1>
-    <div class="hbtns">
+<div class="mtop">
+  <div class="logo"><i></i>Relax e Palestra</div>
+  <button class="ib" id="upBtn2" aria-label="Carica musica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></button>
+  <button class="ib" id="fxBtn2" aria-label="Impostazioni audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+</div>
+<div class="app">
+  <nav class="side" aria-label="Libreria">
+    <div class="logo"><i></i>Relax e Palestra</div>
+    <button class="nav" id="nRelax" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4 3 8 0 12-3-4-3-8 0-12z"/><path d="M4 12c3 0 6 2 8 6 2-4 5-6 8-6"/><path d="M4 20h16"/></svg>Relax massaggio</button>
+    <button class="nav" id="nGym" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>Palestra</button>
+    <div class="sep"></div>
+    <div class="sl">La tua libreria</div>
+    <button class="nav" data-go="secWeb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Brani</button>
+    <button class="nav" data-go="secMine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>Le mie canzoni</button>
+    <button class="nav" data-go="secGen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h3l3-8 4 16 4-12 2 4h4"/></svg>Suoni generati</button>
+    <button class="nav" data-go="secTimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Timer</button>
+    <button class="nav" id="fxBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Impostazioni audio</button>
     <button class="upbtn" id="upBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Carica musica</button>
-    <div class="seg" role="group" aria-label="Modalità">
-      <button id="mRelax" aria-pressed="true">Relax massaggio</button>
-      <button id="mGym" aria-pressed="false">Palestra</button>
-    </div>
-    </div>
-  </header>
+  </nav>
 
-  <div class="grid">
-    <div class="left">
-    <div class="stage" id="stage">
-      <canvas id="cv"></canvas>
-      <div class="hud">
-        <div>
-          <div class="big" id="bigTxt">30:00</div>
-          <div class="sub" id="subTxt">Premi play per iniziare</div>
-        </div>
-        <div class="ctr">
-          <button class="skip" id="prevBtn" aria-label="Brano precedente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-          <button class="play" id="playBtn" aria-label="Avvia"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M7 4l14 8-14 8z"/></svg></button>
-          <button class="skip" id="nextBtn" aria-label="Brano successivo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-        </div>
+  <main class="main" id="main">
+    <div class="hero">
+      <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+      <div class="htxt">
+        <div class="kind">Playlist</div>
+        <h1 id="hTitle">Relax massaggio</h1>
+        <div class="meta" id="hMeta"><b>Kevin MacLeod</b> · 27 brani</div>
+        <div class="status"><span class="big" id="bigTxt">30:00</span><span class="sub" id="subTxt">Premi play per iniziare</span></div>
+        <div class="nowtxt" hidden><div class="cov" id="nowCov"></div><b id="nowT"></b><span id="nowA"></span></div>
       </div>
     </div>
-    <div class="now">
-      <div class="nowtop"><div class="cov big2" id="nowCov"></div><div class="nowtxt"><b id="nowT">Calmant</b><span id="nowA">Kevin MacLeod · Calming</span></div></div>
-      <div class="wavebox" id="wave" role="slider" aria-label="Posizione nel brano" tabindex="0"><canvas id="wcv"></canvas></div>
-      <div class="wtime"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
-    </div>
+    <div class="actions">
+      <button class="play" id="playBtn" aria-label="Avvia"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M7 4l14 8-14 8z"/></svg></button>
+      <button class="ib" id="prevBtn" aria-label="Brano precedente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button class="ib" id="nextBtn" aria-label="Brano successivo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <div class="seg" role="group" aria-label="Modalità">
+        <button id="mRelax" aria-pressed="true">Relax massaggio</button>
+        <button id="mGym" aria-pressed="false">Palestra</button>
+      </div>
     </div>
 
-    <div>
-      <!-- RELAX -->
-      <div data-show="relax">
-        <div class="panel">
-          <h2>Brani musicali</h2>
-          <div class="wlist" id="rWeb"></div>
-          <p class="note">Musica di Kevin MacLeod (incompetech.com), licenza Creative Commons BY 4.0. Serve la connessione a Internet.</p>
+    <!-- RELAX -->
+    <div data-show="relax">
+      <section class="sec" id="secWebr">
+        <div class="thead"><span>#</span><span>Titolo</span><span>Durata</span></div>
+        <div class="wlist" id="rWeb"></div>
+        <p class="note">Musica di Kevin MacLeod (incompetech.com), licenza Creative Commons BY 4.0. Serve la connessione a Internet.</p>
+      </section>
+      <section class="sec" id="secMiner">
+        <h2>Le mie canzoni</h2>
+        <div class="mine" id="rMine"></div>
+        <label class="chip upl" for="rFile"><input type="file" id="rFile" accept="audio/*" multiple hidden>+ Aggiungi canzoni</label>
+        <p class="note">MP3 dal telefono o dal computer, ad esempio dalla Libreria audio di YouTube Studio, da <a href="https://pixabay.com/music/search/relaxing/" target="_blank" rel="noopener">Pixabay Music</a> o da <a href="https://incompetech.com/music/royalty-free/music.html" target="_blank" rel="noopener">Incompetech</a>. Restano salvati solo su questo dispositivo.</p>
+      </section>
+      <section class="sec" id="secGenr">
+        <h2>Suoni generati</h2>
+        <div class="tracks" id="rTracks"></div>
+        <div class="cols" style="margin-top:16px">
+          <div class="box"><h3>Mix dei suoni</h3>
+            <div class="row" style="margin-top:0"><label for="vPad">Armonie</label><input type="range" id="vPad" min="0" max="100" value="70"><output id="oPad">70%</output></div>
+            <div class="row"><label for="vWave">Onde</label><input type="range" id="vWave" min="0" max="100" value="55"><output id="oWave">55%</output></div>
+            <div class="row"><label for="vRain">Pioggia</label><input type="range" id="vRain" min="0" max="100" value="0"><output id="oRain">0%</output></div>
+            <div class="row"><label for="vBell">Campanelle</label><input type="range" id="vBell" min="0" max="100" value="40"><output id="oBell">40%</output></div>
+          </div>
         </div>
-        <div class="panel">
-          <h2>Suoni generati</h2>
-          <div class="tracks" id="rTracks"></div>
-        </div>
-        <div class="panel">
-          <h2>Le mie canzoni</h2>
-          <div class="mine" id="rMine"></div>
-          <p class="note">Musica gratuita e legale da scaricare dal web e poi aggiungere qui: <a href="https://pixabay.com/music/search/relaxing/" target="_blank" rel="noopener">Pixabay Music</a>, <a href="https://incompetech.com/music/royalty-free/music.html" target="_blank" rel="noopener">Incompetech</a>, <a href="https://freemusicarchive.org/" target="_blank" rel="noopener">Free Music Archive</a>.</p>
-          <label class="chip upl" for="rFile"><input type="file" id="rFile" accept="audio/*" multiple hidden>+ Aggiungi canzoni dal telefono</label>
-          <p class="note">MP3 o altri file audio che hai sul telefono o sul computer. Restano salvati solo su questo dispositivo.</p>
-        </div>
-        <div class="panel">
-          <h2>Suoni</h2>
-          <p class="note" style="margin:0">Regola i suoni generati dall'app. Ogni brano parte con un suo mix.</p>
-          <div class="row"><label for="vPad">Armonie</label><input type="range" id="vPad" min="0" max="100" value="70"><output id="oPad">70%</output></div>
-          <div class="row"><label for="vWave">Onde</label><input type="range" id="vWave" min="0" max="100" value="55"><output id="oWave">55%</output></div>
-          <div class="row"><label for="vRain">Pioggia</label><input type="range" id="vRain" min="0" max="100" value="0"><output id="oRain">0%</output></div>
-          <div class="row"><label for="vBell">Campanelle</label><input type="range" id="vBell" min="0" max="100" value="40"><output id="oBell">40%</output></div>
-        </div>
-        <div class="panel">
-          <h2>Durata del massaggio</h2>
+      </section>
+      <section class="sec" id="secTimerr">
+        <h2>Durata del massaggio</h2>
+        <div class="box">
           <div class="chips" id="durs"></div>
           <p class="note">Nell'ultimo minuto la musica sfuma piano e alla fine suona una campanella.</p>
           <label class="toggle"><input type="checkbox" id="breath" checked> Mostra la guida al respiro (4 s inspira, 6 s espira)</label>
         </div>
-      </div>
+      </section>
+    </div>
 
-      <!-- GYM -->
-      <div data-show="gym">
-        <div class="panel">
-          <h2>Brani musicali</h2>
-          <div class="wlist" id="gWeb"></div>
-          <p class="note">Musica di Kevin MacLeod (incompetech.com), licenza Creative Commons BY 4.0. Serve la connessione a Internet.</p>
-        </div>
-        <div class="panel">
-          <h2>Suoni generati</h2>
-          <div class="tracks" id="gTracks"></div>
-          <div class="row"><label for="bpm">Tempo</label><input type="range" id="bpm" min="80" max="180" value="128"><output id="oBpm">128 BPM</output></div>
-          <div class="row"><label for="energy">Energia</label><input type="range" id="energy" min="0" max="100" value="75"><output id="oEnergy">75%</output></div>
-        </div>
-        <div class="panel">
-          <h2>Timer a intervalli</h2>
+    <!-- GYM -->
+    <div data-show="gym">
+      <section class="sec" id="secWebg">
+        <div class="thead"><span>#</span><span>Titolo</span><span>Durata</span></div>
+        <div class="wlist" id="gWeb"></div>
+        <p class="note">Musica di Kevin MacLeod (incompetech.com), licenza Creative Commons BY 4.0. Serve la connessione a Internet.</p>
+      </section>
+      <section class="sec" id="secTimerg">
+        <h2>Timer a intervalli</h2>
+        <div class="box">
           <div class="chips" id="presets"></div>
-          <div class="num" style="margin-top:12px">
+          <div class="num">
             <div><label for="work">Lavoro (s)</label><input type="number" id="work" min="5" max="600" value="40" inputmode="numeric"></div>
             <div><label for="rest">Recupero (s)</label><input type="number" id="rest" min="0" max="600" value="20" inputmode="numeric"></div>
             <div><label for="rounds">Serie</label><input type="number" id="rounds" min="1" max="50" value="8" inputmode="numeric"></div>
           </div>
           <label class="toggle"><input type="checkbox" id="useInt" checked> Usa il timer (beep negli ultimi 3 secondi, musica attenuata nel recupero)</label>
         </div>
-        <div class="panel">
-          <h2>Le mie canzoni</h2>
-          <div class="mine" id="gMine"></div>
-          <p class="note">Musica gratuita e legale da scaricare dal web e poi aggiungere qui: <a href="https://pixabay.com/music/search/workout/" target="_blank" rel="noopener">Pixabay Music</a>, <a href="https://incompetech.com/music/royalty-free/music.html" target="_blank" rel="noopener">Incompetech</a>, <a href="https://freemusicarchive.org/" target="_blank" rel="noopener">Free Music Archive</a>.</p>
-          <label class="chip upl" for="gFile"><input type="file" id="gFile" accept="audio/*" multiple hidden>+ Aggiungi canzoni dal telefono</label>
-          <p class="note">MP3 o altri file audio che hai sul telefono o sul computer. Restano salvati solo su questo dispositivo.</p>
+      </section>
+      <section class="sec" id="secMineg">
+        <h2>Le mie canzoni</h2>
+        <div class="mine" id="gMine"></div>
+        <label class="chip upl" for="gFile"><input type="file" id="gFile" accept="audio/*" multiple hidden>+ Aggiungi canzoni</label>
+        <p class="note">MP3 dal telefono o dal computer, ad esempio dalla Libreria audio di YouTube Studio, da <a href="https://pixabay.com/music/search/workout/" target="_blank" rel="noopener">Pixabay Music</a> o da <a href="https://incompetech.com/music/royalty-free/music.html" target="_blank" rel="noopener">Incompetech</a>. Restano salvati solo su questo dispositivo.</p>
+      </section>
+      <section class="sec" id="secGeng">
+        <h2>Suoni generati</h2>
+        <div class="tracks" id="gTracks"></div>
+        <div class="box" style="margin-top:16px">
+          <div class="row" style="margin-top:0"><label for="bpm">Tempo</label><input type="range" id="bpm" min="80" max="180" value="128"><output id="oBpm">128 BPM</output></div>
+          <div class="row"><label for="energy">Energia</label><input type="range" id="energy" min="0" max="100" value="75"><output id="oEnergy">75%</output></div>
         </div>
-      </div>
+      </section>
+    </div>
+    <footer>Brani musicali: Kevin MacLeod (incompetech.com), licenza CC BY 4.0, ospitati su Internet Archive. Suoni generati: creati dal vivo nel browser. Le tue canzoni restano sul tuo dispositivo. Tieni lo schermo acceso durante l'uso dal telefono.</footer>
+  </main>
+</div>
 
-      <div class="panel">
-        <div class="row" style="margin-top:0"><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100" value="80"><output id="oVol">80%</output></div>
-      </div>
-      <footer>Brani musicali: Kevin MacLeod (incompetech.com), licenza CC BY 4.0, ospitati su Internet Archive. Suoni generati: creati dal vivo nel browser. Le tue canzoni non vengono caricate da nessuna parte. Tieni lo schermo acceso durante l'uso dal telefono.</footer>
-<div class="mini" id="mini">
-  <div class="prog" id="mProg"></div>
-  <div class="cov" id="mCov"></div>
-  <div class="nowtxt"><b id="mT">Calmant</b><span id="mA">Kevin MacLeod</span></div>
-  <div class="ctr">
-    <button class="skip" id="mPrev" aria-label="Brano precedente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-    <button class="skip mplay" id="mPlay" aria-label="Avvia"><svg viewBox="0 0 24 24" fill="currentColor" id="mIcon"><path d="M7 4l14 8-14 8z"/></svg></button>
-    <button class="skip" id="mNext" aria-label="Brano successivo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+<div class="player" id="mini">
+  <div class="mprog" id="mProg"></div>
+  <div class="pl"><div class="cov" id="mCov"></div><div class="nowtxt"><b id="mT">Calmant</b><span id="mA">Kevin MacLeod</span></div></div>
+  <div class="pc">
+    <div class="ctr">
+      <button class="ib" id="mPrev" aria-label="Brano precedente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button class="mplay" id="mPlay" aria-label="Avvia"><svg viewBox="0 0 24 24" fill="currentColor" id="mIcon"><path d="M7 4l14 8-14 8z"/></svg></button>
+      <button class="ib" id="mNext" aria-label="Brano successivo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    </div>
+    <div class="prow"><span id="tCur">0:00</span><div class="wavebox" id="wave" role="slider" aria-label="Posizione nel brano" tabindex="0"><canvas id="wcv"></canvas></div><span id="tDur">0:00</span></div>
+  </div>
+  <div class="pr">
+    <button class="ib" id="fxBtn3" aria-label="Impostazioni audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--mute);flex:none"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>
+    <input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume"><output id="oVol" hidden>80%</output>
   </div>
 </div>
-    </div>
-  </div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-label="Impostazioni audio">
+  <header><h2>Impostazioni audio</h2><button class="ib" id="sheetX" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <h3>Equalizzatore</h3>
+  <div class="chips" id="eqPresets"></div>
+  <div class="eqfig"><canvas id="eqcv"></canvas></div>
+  <div class="bands" id="bands"></div>
+  <h3>Effetti</h3>
+  <div class="sw"><div><b>Surround 3D</b><span>Allarga il suono e lo fa sembrare più avvolgente, ideale con le cuffie.</span></div><input type="checkbox" class="tg" id="fxSur" aria-label="Surround 3D"></div>
+  <div class="row" style="margin-top:0"><label for="fxWidth">Ampiezza</label><input type="range" id="fxWidth" min="0" max="100" value="60"><output id="oWidth">60%</output></div>
+  <div class="sw"><div><b>Effetto sala</b><span>Aggiunge un leggero riverbero, come in una stanza grande.</span></div><output id="oAmb" style="font-variant-numeric:tabular-nums">15%</output></div>
+  <div class="row" style="margin-top:0"><label for="fxAmb">Quantità</label><input type="range" id="fxAmb" min="0" max="100" value="15"></div>
+  <div class="sw"><div><b>Volume uniforme</b><span>Riduce gli sbalzi tra brani forti e piano.</span></div><input type="checkbox" class="tg" id="fxLoud" aria-label="Volume uniforme"></div>
+  <div class="sw"><div><b>Ripristina</b><span>Torna alle impostazioni di partenza.</span></div><button class="chip" id="fxReset">Ripristina</button></div>
+  <p class="note">Gli effetti valgono per tutta la musica dell'app. Le impostazioni restano salvate su questo dispositivo.</p>
 </div>
 
 <script>
@@ -280,7 +378,8 @@ let mood='tramonto',dur=30,style='cardio';
 const src={relax:{type:'web',i:0},gym:{type:'web',i:0}};
 const mine={relax:[],gym:[]};
 const WEB={"relax":[{"t":"Calmant","a":"Calming","d":204,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2003%20-%20Calmant.mp3"},{"t":"Clean Soul","a":"Calming","d":307,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2005%20-%20Clean%20Soul.mp3"},{"t":"Dream Culture","a":"Calming","d":214,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2007%20-%20Dream%20Culture.mp3"},{"t":"Enchanted Journey","a":"Calming","d":270,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2008%20-%20Enchanted%20Journey.mp3"},{"t":"Inner Light","a":"Calming","d":576,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2010%20-%20Inner%20Light.mp3"},{"t":"Meditation Impromptu 01","a":"Calming","d":213,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2012%20-%20Meditation%20Impromptu%2001.mp3"},{"t":"Meditation Impromptu 02","a":"Calming","d":249,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2013%20-%20Meditation%20Impromptu%2002.mp3"},{"t":"Meditation Impromptu 03","a":"Calming","d":255,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2014%20-%20Meditation%20Impromptu%2003.mp3"},{"t":"Silver Blue Light","a":"Calming","d":350,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2018%20-%20Silver%20Blue%20Light.mp3"},{"t":"Tranquility","a":"Calming","d":987,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2021%20-%20Tranquility.mp3"},{"t":"Windswept","a":"Calming","d":208,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2022%20-%20Windswept.mp3"},{"t":"Peace of Mind","a":"The Ambient","d":2158,"u":"https://archive.org/download/Kevin-MacLeod_The-Ambient_2014_FullAlbum/The%20Ambient/Kevin%20MacLeod%20-%2003%20-%20Peace%20of%20Mind.mp3"},{"t":"Ambiment","a":"The Ambient","d":1373,"u":"https://archive.org/download/Kevin-MacLeod_The-Ambient_2014_FullAlbum/The%20Ambient/Kevin%20MacLeod%20-%2001%20-%20Ambiment.mp3"},{"t":"Perspectives","a":"The Ambient","d":718,"u":"https://archive.org/download/Kevin-MacLeod_The-Ambient_2014_FullAlbum/The%20Ambient/Kevin%20MacLeod%20-%2004%20-%20Perspectives.mp3"},{"t":"Spacial Harvest","a":"The Ambient","d":654,"u":"https://archive.org/download/Kevin-MacLeod_The-Ambient_2014_FullAlbum/The%20Ambient/Kevin%20MacLeod%20-%2008%20-%20Spacial%20Harvest.mp3"},{"t":"Organic Meditations One","a":"Organic Meditations","d":988,"u":"https://archive.org/download/Kevin-MacLeod_Organic-Meditations_2014_FullAlbum/Organic%20Meditations/Kevin%20MacLeod%20-%2001%20-%20Organic%20Meditations%20One.mp3"},{"t":"Organic Meditations Two","a":"Organic Meditations","d":955,"u":"https://archive.org/download/Kevin-MacLeod_Organic-Meditations_2014_FullAlbum/Organic%20Meditations/Kevin%20MacLeod%20-%2002%20-%20Organic%20Meditations%20Two.mp3"},{"t":"Aretes","a":"Healing","d":276,"u":"https://archive.org/download/Kevin-MacLeod_Healing_2014_FullAlbum/Healing/Kevin%20MacLeod%20-%2001%20-%20Aretes.mp3"},{"t":"Healing","a":"Healing","d":520,"u":"https://archive.org/download/Kevin-MacLeod_Healing_2014_FullAlbum/Healing/Kevin%20MacLeod%20-%2006%20-%20Healing.mp3"},{"t":"Light Awash","a":"Healing","d":1760,"u":"https://archive.org/download/Kevin-MacLeod_Healing_2014_FullAlbum/Healing/Kevin%20MacLeod%20-%2008%20-%20Light%20Awash.mp3"},{"t":"Numinous Shine","a":"Healing","d":258,"u":"https://archive.org/download/Kevin-MacLeod_Healing_2014_FullAlbum/Healing/Kevin%20MacLeod%20-%2011%20-%20Numinous%20Shine.mp3"},{"t":"Sapphire Isle","a":"Healing","d":132,"u":"https://archive.org/download/Kevin-MacLeod_Healing_2014_FullAlbum/Healing/Kevin%20MacLeod%20-%2013%20-%20Sapphire%20Isle.mp3"},{"t":"Starry","a":"Healing","d":199,"u":"https://archive.org/download/Kevin-MacLeod_Healing_2014_FullAlbum/Healing/Kevin%20MacLeod%20-%2015%20-%20Starry.mp3"},{"t":"Wisps of Whorls","a":"Healing","d":856,"u":"https://archive.org/download/Kevin-MacLeod_Healing_2014_FullAlbum/Healing/Kevin%20MacLeod%20-%2022%20-%20Wisps%20of%20Whorls.mp3"},{"t":"White Lotus","a":"Tranquility 5","d":2072,"u":"https://archive.org/download/Kevin-MacLeod_Tranquility-5_2014_FullAlbum/Tranquility%205/Kevin%20MacLeod%20-%2001%20-%20White%20Lotus.mp3"},{"t":"Fluidscape","a":"Tranquility 5","d":1821,"u":"https://archive.org/download/Kevin-MacLeod_Tranquility-5_2014_FullAlbum/Tranquility%205/Kevin%20MacLeod%20-%2003%20-%20Fluidscape.mp3"},{"t":"Drone in D","a":"Tranquility 5","d":1283,"u":"https://archive.org/download/Kevin-MacLeod_Tranquility-5_2014_FullAlbum/Tranquility%205/Kevin%20MacLeod%20-%2004%20-%20Drone%20in%20D.mp3"}],"gym":[{"t":"Blue Scorpion","a":"Hard Electronic","d":198,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2002%20-%20Blue%20Scorpion.mp3"},{"t":"Club Diver","a":"Hard Electronic","d":146,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2003%20-%20Club%20Diver.mp3"},{"t":"Cut and Run","a":"Hard Electronic","d":215,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2005%20-%20Cut%20and%20Run.mp3"},{"t":"Double O","a":"Hard Electronic","d":235,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2006%20-%20Double%20O.mp3"},{"t":"In a Heartbeat","a":"Hard Electronic","d":218,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2009%20-%20In%20a%20Heartbeat.mp3"},{"t":"Rocket","a":"Hard Electronic","d":147,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2015%20-%20Rocket.mp3"},{"t":"Shiny Tech","a":"Hard Electronic","d":223,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2017%20-%20Shiny%20Tech.mp3"},{"t":"Steel Rods","a":"Hard Electronic","d":144,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2020%20-%20Steel%20Rods.mp3"},{"t":"Bet You Can","a":"Exhilarate","d":198,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2001%20-%20Bet%20You%20Can.mp3"},{"t":"Broken Reality","a":"Exhilarate","d":218,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2003%20-%20Broken%20Reality.mp3"},{"t":"Exhilarate","a":"Exhilarate","d":145,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2006%20-%20Exhilarate.mp3"},{"t":"Noise Attack","a":"Exhilarate","d":155,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2009%20-%20Noise%20Attack.mp3"},{"t":"Pulse","a":"Exhilarate","d":176,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2010%20-%20Pulse.mp3"},{"t":"Summon the Rawk","a":"Exhilarate","d":208,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2012%20-%20Summon%20the%20Rawk.mp3"},{"t":"Tech Talk","a":"Exhilarate","d":242,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2013%20-%20Tech%20Talk.mp3"},{"t":"Twisted","a":"Exhilarate","d":187,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2014%20-%20Twisted.mp3"},{"t":"Firebrand","a":"Primal Drive","d":359,"u":"https://archive.org/download/Kevin-MacLeod_Primal-Drive_2014_FullAlbum/Primal%20Drive/Kevin%20MacLeod%20-%2006%20-%20Firebrand.mp3"},{"t":"StompDance","a":"Primal Drive","d":223,"u":"https://archive.org/download/Kevin-MacLeod_Primal-Drive_2014_FullAlbum/Primal%20Drive/Kevin%20MacLeod%20-%2015%20-%20StompDance.mp3"},{"t":"Thunderhead","a":"Primal Drive","d":175,"u":"https://archive.org/download/Kevin-MacLeod_Primal-Drive_2014_FullAlbum/Primal%20Drive/Kevin%20MacLeod%20-%2017%20-%20Thunderhead.mp3"},{"t":"Rite of Passage","a":"Primal Drive","d":281,"u":"https://archive.org/download/Kevin-MacLeod_Primal-Drive_2014_FullAlbum/Primal%20Drive/Kevin%20MacLeod%20-%2014%20-%20Rite%20of%20Passage.mp3"},{"t":"Big Rock","a":"Take the Lead","d":231,"u":"https://archive.org/download/Kevin-MacLeod_Take-the-Lead_2014_FullAlbum/Take%20the%20Lead/Kevin%20MacLeod%20-%2001%20-%20Big%20Rock.mp3"},{"t":"Cool Rock","a":"Take the Lead","d":209,"u":"https://archive.org/download/Kevin-MacLeod_Take-the-Lead_2014_FullAlbum/Take%20the%20Lead/Kevin%20MacLeod%20-%2004%20-%20Cool%20Rock.mp3"},{"t":"Eighties Action","a":"Take the Lead","d":171,"u":"https://archive.org/download/Kevin-MacLeod_Take-the-Lead_2014_FullAlbum/Take%20the%20Lead/Kevin%20MacLeod%20-%2006%20-%20Eighties%20Action.mp3"},{"t":"Hotrock","a":"Take the Lead","d":205,"u":"https://archive.org/download/Kevin-MacLeod_Take-the-Lead_2014_FullAlbum/Take%20the%20Lead/Kevin%20MacLeod%20-%2010%20-%20Hotrock.mp3"},{"t":"Take the Lead","a":"Take the Lead","d":225,"u":"https://archive.org/download/Kevin-MacLeod_Take-the-Lead_2014_FullAlbum/Take%20the%20Lead/Kevin%20MacLeod%20-%2017%20-%20Take%20the%20Lead.mp3"},{"t":"The Whip","a":"Take the Lead","d":236,"u":"https://archive.org/download/Kevin-MacLeod_Take-the-Lead_2014_FullAlbum/Take%20the%20Lead/Kevin%20MacLeod%20-%2018%20-%20The%20Whip.mp3"},{"t":"Show Your Moves","a":"Light Electronic","d":215,"u":"https://archive.org/download/Kevin-MacLeod_Light-Electronic_2014_FullAlbum/Light%20Electronic/Kevin%20MacLeod%20-%2012%20-%20Show%20Your%20Moves.mp3"},{"t":"Pinball Spring","a":"Light Electronic","d":236,"u":"https://archive.org/download/Kevin-MacLeod_Light-Electronic_2014_FullAlbum/Light%20Electronic/Kevin%20MacLeod%20-%2009%20-%20Pinball%20Spring.mp3"}]};
-const webEl=new Audio();webEl.preload='none';
+const webEl=new Audio();webEl.preload='none';webEl.crossOrigin='anonymous';let webBus=null;
+function webLevel(f){if(webBus&&ctx)webBus.gain.setTargetAtTime(Math.max(0,f),ctx.currentTime,.08);else webEl.volume=Math.max(0,Math.min(1,webVol()*f))}
 const hsh=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const covBg=t=>{const h=hsh(t),a=h%360,b=(a+40+(h>>9)%80)%360;return `linear-gradient(${(h>>3)%360}deg,hsl(${a} 70% 58%),hsl(${b} 65% 32%))`};
 const webVol=()=>+$('vol').value/100;
@@ -294,7 +393,7 @@ chips($('durs'),DURS.map(m=>[m,m?m+' min':'Senza fine','']),dur,k=>{dur=+k;if(pl
 chips($('presets'),PRESETS.map((p,i)=>[i,p.n,`${p.w}s / ${p.r}s × ${p.k}`]),-1,k=>{const p=PRESETS[k];$('work').value=p.w;$('rest').value=p.r;$('rounds').value=p.k;if(playing&&mode=='gym')startIntervals();else showIdle()});
 
 function bindRange(id,out,fmt,fn){const r=$(id);r.oninput=()=>{$(out).textContent=fmt(+r.value);fn&&fn(+r.value)};}
-bindRange('vol','oVol',v=>v+'%',v=>{if(!T.fading)webEl.volume=v/100*(mode=='gym'&&I.phase=='rest'?.4:1);if(master)master.gain.setTargetAtTime(v/100,ctx.currentTime,.05)});
+bindRange('vol','oVol',v=>v+'%',v=>{if(!webBus&&!T.fading)webEl.volume=v/100*(mode=='gym'&&I.phase=='rest'?.4:1);if(master)master.gain.setTargetAtTime(v/100,ctx.currentTime,.05)});
 bindRange('bpm','oBpm',v=>v+' BPM');
 bindRange('energy','oEnergy',v=>v+'%',v=>{if(G.filt)G.filt.frequency.setTargetAtTime(energyCut(),ctx.currentTime,.1)});
 ['Pad','Wave','Rain','Bell'].forEach(n=>bindRange('v'+n,'o'+n,v=>v+'%',v=>{if(R[n])R[n].gain.setTargetAtTime(layerLvl(n),ctx.currentTime,.3)}));
@@ -303,7 +402,7 @@ const energyCut=()=>{const e=+$('energy').value/100;return 400+e*e*15000};
 
 /* ---------- library ---------- */
 const LIB={relax:MOODS,gym:STYLES};
-function renderLists(){
+function renderLists(){try{updHero()}catch(e){}
   ['relax','gym'].forEach(m=>{const c=m[0],cur=src[m];
     $(c+'Web').innerHTML=WEB[m].map((w,i)=>{const on=cur.type=='web'&&cur.i==i;return `<button class="wt" data-w="${i}" aria-pressed="${on}"><span class="cov" style="background:${covBg(w.t)}">${on&&playing?'▶':''}</span><b>${w.t}<small>${w.a}</small></b><em>${fmt(w.d)}</em></button>`}).join('');
     $(c+'Tracks').innerHTML=Object.entries(LIB[m]).map(([k,t])=>`<button class="trk" data-k="${k}" aria-pressed="${cur.type=='gen'&&cur.k==k}"><b>${t.name}</b><span>${t.d}</span></button>`).join('');
@@ -351,10 +450,11 @@ function initAudio(){
   master=ctx.createGain();master.gain.value=+$('vol').value/100;
   const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
   analyser=ctx.createAnalyser();analyser.fftSize=512;analyser.smoothingTimeConstant=.8;
-  master.connect(comp);comp.connect(analyser);analyser.connect(ctx.destination);
+  comp.connect(analyser);analyser.connect(ctx.destination);
+  webBus=ctx.createGain();webBus.connect(master);try{ctx.createMediaElementSource(webEl).connect(webBus)}catch(e){webBus=null}
   const len=ctx.sampleRate*4,ir=ctx.createBuffer(2,len,ctx.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
-  reverb=ctx.createConvolver();reverb.buffer=ir;
+  reverb=ctx.createConvolver();reverb.buffer=ir;buildFx(comp);
   audioEl=new Audio();audioEl.preload='auto';fileBus=ctx.createGain();fileBus.gain.value=0;fileBus.connect(master);
   try{ctx.createMediaElementSource(audioEl).connect(fileBus)}catch(e){}
   audioEl.onended=()=>{if(playing&&src[mode].type=='file')skip(1)};
@@ -440,7 +540,7 @@ function stopGym(){if(!G.bus)return;clearInterval(G.timer);const b=G.bus;b.gain.
 function startFile(){const f=mine[mode][src[mode].i];if(!f)return false;fileName=f.name;audioEl.src=f.url;audioEl.currentTime=0;
   fileBus.gain.cancelScheduledValues(ctx.currentTime);fileBus.gain.setTargetAtTime(1,ctx.currentTime,.3);audioEl.play().catch(()=>{});return true}
 function stopFile(){if(!audioEl)return;audioEl.pause();fileBus.gain.cancelScheduledValues(ctx.currentTime);fileBus.gain.setTargetAtTime(0,ctx.currentTime,.05)}
-function startWeb(){const w=WEB[mode][src[mode].i];if(webEl.src!=w.u)webEl.src=w.u;webEl.volume=webVol()*(mode=='gym'&&I.phase=='rest'?.4:1);webEl.play().catch(()=>{});renderLists()}
+function startWeb(){const w=WEB[mode][src[mode].i];if(webEl.src!=w.u)webEl.src=w.u;webLevel(mode=='gym'&&I.phase=='rest'?.4:1);webEl.play().catch(()=>{});renderLists()}
 function stopWeb(){webEl.pause()}
 webEl.onended=()=>{if(playing&&src[mode].type=='web')skip(1)};
 webEl.onerror=()=>{if(playing&&src[mode].type=='web'&&webEl.src){$('subTxt').textContent='Brano non disponibile, passo al successivo';setTimeout(()=>skip(1),1500)}};
@@ -452,17 +552,17 @@ const srcName=()=>src[mode].type=='web'?WEB[mode][src[mode].i].t:src[mode].type=
 /* ---------- timers ---------- */
 const T={};const I={phase:null};let tick=null;
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function startTimer(){T.end=dur?performance.now()+dur*60000:0;T.fading=false;if(src.relax.type=='web')webEl.volume=webVol();const b=curBus();if(b){b.gain.cancelScheduledValues(ctx.currentTime);b.gain.setTargetAtTime(1,ctx.currentTime,.5)}}
+function startTimer(){T.end=dur?performance.now()+dur*60000:0;T.fading=false;if(src.relax.type=='web')webLevel(1);const b=curBus();if(b){b.gain.cancelScheduledValues(ctx.currentTime);b.gain.setTargetAtTime(1,ctx.currentTime,.5)}}
 function startIntervals(){const w=Math.max(5,+$('work').value||40),r=Math.max(0,+$('rest').value||0),k=Math.max(1,+$('rounds').value||1);
   Object.assign(I,{w,r,k,round:1,phase:$('useInt').checked?'work':null,end:performance.now()+w*1000,lastBeep:-1});
   if(I.phase){beep(1320,.35);setGymLevel()}}
-function setGymLevel(){if(src.gym.type=='web'&&playing)webEl.volume=webVol()*(I.phase=='rest'?.4:1);if(fileBus&&src.gym.type=='file'&&playing)fileBus.gain.setTargetAtTime(I.phase=='rest'?.4:1,ctx.currentTime,.2);if(!G.bus)return;G.bus.gain.setTargetAtTime(I.phase=='rest'?.45:1,ctx.currentTime,.2);G.filt.frequency.setTargetAtTime(I.phase=='rest'?500:energyCut(),ctx.currentTime,.2)}
+function setGymLevel(){if(src.gym.type=='web'&&playing)webLevel(I.phase=='rest'?.4:1);if(fileBus&&src.gym.type=='file'&&playing)fileBus.gain.setTargetAtTime(I.phase=='rest'?.4:1,ctx.currentTime,.2);if(!G.bus)return;G.bus.gain.setTargetAtTime(I.phase=='rest'?.45:1,ctx.currentTime,.2);G.filt.frequency.setTargetAtTime(I.phase=='rest'?500:energyCut(),ctx.currentTime,.2)}
 function loop(){
   const now=performance.now();
   if(mode=='relax'){
     if(T.end){const left=(T.end-now)/1000;$('bigTxt').textContent=fmt(left);
       if(left<=60&&!T.fading){T.fading=true;if(curBus())curBus().gain.setTargetAtTime(.0,ctx.currentTime,Math.max(left,1)/3.5)}
-      if(T.fading&&src.relax.type=='web')webEl.volume=Math.max(0,Math.min(1,webVol()*left/60));
+      if(T.fading&&src.relax.type=='web')webLevel(left/60);
       if(left<=0){const d=ctx.createGain();d.connect(master);d.connect(reverb);[0,1.2,2.4].forEach(x=>bell(76,ctx.currentTime+x,.18,d));stop();$('subTxt').textContent='Massaggio terminato';$('bigTxt').textContent='0:00';return}
       $('subTxt').textContent=srcName()+(T.fading?' · sto sfumando':' · rimanente')}
     else{$('bigTxt').textContent=fmt((now-T.start)/1000);$('subTxt').textContent=srcName()+' · senza fine'}
@@ -496,9 +596,18 @@ $('playBtn').onclick=()=>playing?stop():start();
 $('prevBtn').onclick=()=>skip(-1);$('nextBtn').onclick=()=>skip(1);
 $('useInt').onchange=()=>{if(playing&&mode=='gym'){if($('useInt').checked)startIntervals();else{I.phase=null;setGymLevel()}}else showIdle()};
 ['work','rest','rounds'].forEach(id=>$(id).onchange=()=>{if(!playing)showIdle()});
-function setMode(m){if(m==mode)return;const was=playing;if(playing)stop();mode=m;document.documentElement.dataset.mode=m;
+function setMode(m){if(m==mode)return;const was=playing;if(playing)stop();mode=m;document.documentElement.dataset.mode=m;updHero();
   $('mRelax').setAttribute('aria-pressed',m=='relax');$('mGym').setAttribute('aria-pressed',m=='gym');showIdle();if(was)start()}
 $('mRelax').onclick=()=>setMode('relax');$('mGym').onclick=()=>setMode('gym');
+$('nRelax').onclick=()=>setMode('relax');$('nGym').onclick=()=>setMode('gym');
+function updHero(){const r=mode=='relax',tot=WEB[mode].reduce((a,w)=>a+w.d,0);$('hTitle').textContent=r?'Relax massaggio':'Palestra';
+  $('hMeta').innerHTML='<b>Kevin MacLeod</b> · '+WEB[mode].length+' brani, circa '+String(Math.round(tot/3600*10)/10).replace('.',',')+' ore'+(mine[mode].length?' · '+mine[mode].length+' tue canzoni':'');
+  $('nRelax').setAttribute('aria-pressed',r);$('nGym').setAttribute('aria-pressed',!r)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.go+(mode=='relax'?'r':'g'));if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+$('upBtn2').onclick=()=>$('upBtn').click();
+['fxBtn','fxBtn2','fxBtn3'].forEach(id=>$(id).onclick=()=>{$('sheet').hidden=!$('sheet').hidden;if(!$('sheet').hidden){drawEq();$('sheetX').focus()}});
+$('sheetX').onclick=()=>$('sheet').hidden=true;
+document.addEventListener('keydown',e=>{if(e.key=='Escape')$('sheet').hidden=true});
 
 /* ---------- now playing ---------- */
 function nowInfo(m=mode){const s=src[m];
@@ -529,6 +638,51 @@ function seek(e){const n=nowInfo();if(!n.el||!playing||!isFinite(n.el.duration))
 $('wave').addEventListener('pointerdown',seek);
 $('wave').addEventListener('keydown',e=>{const n=nowInfo();if(!n.el||!playing)return;if(e.key=='ArrowRight')n.el.currentTime+=10;if(e.key=='ArrowLeft')n.el.currentTime-=10});
 $('mPlay').onclick=()=>$('playBtn').click();$('mPrev').onclick=()=>skip(-1);$('mNext').onclick=()=>skip(1);
+
+/* ---------- audio settings ---------- */
+const BANDS=[{f:60,n:'Bassi',l:'60 Hz',t:'lowshelf'},{f:230,n:'Medio-bassi',l:'230 Hz',t:'peaking'},{f:910,n:'Medi',l:'910 Hz',t:'peaking'},{f:3600,n:'Medio-alti',l:'3,6 kHz',t:'peaking'},{f:14000,n:'Alti',l:'14 kHz',t:'highshelf'}];
+const EQP={'Piatto':[0,0,0,0,0],'Bassi potenti':[8,4,0,0,1],'Relax morbido':[3,2,0,-3,-5],'Palestra':[6,2,-2,3,4],'Voce chiara':[-2,-1,3,4,2],'Acustico':[3,1,1,2,3],'Notte':[-1,1,1,-2,-4]};
+const FXD={eq:[0,0,0,0,0],preset:'Piatto',sur:false,width:60,amb:15,loud:false};
+let FS=Object.assign({},FXD,{eq:[...FXD.eq]});try{const j=JSON.parse(localStorage.getItem('rp-fx')||'null');if(j&&Array.isArray(j.eq)&&j.eq.length==5)FS=Object.assign(FS,j)}catch(e){}
+const FX={};
+function buildFx(out){const c=ctx;let n=master;FX.eq=BANDS.map((b,i)=>{const f=c.createBiquadFilter();f.type=b.t;f.frequency.value=b.f;f.Q.value=1;n.connect(f);n=f;return f});
+  FX.sp=c.createChannelSplitter(2);FX.mg=c.createChannelMerger(2);n.connect(FX.sp);
+  FX.ll=c.createGain();FX.rr=c.createGain();FX.lr=c.createGain();FX.rl=c.createGain();
+  FX.sp.connect(FX.ll,0);FX.sp.connect(FX.lr,0);FX.sp.connect(FX.rr,1);FX.sp.connect(FX.rl,1);
+  FX.ll.connect(FX.mg,0,0);FX.rl.connect(FX.mg,0,0);FX.rr.connect(FX.mg,0,1);FX.lr.connect(FX.mg,0,1);
+  FX.dl=c.createDelay(.05);FX.dl.delayTime.value=.012;FX.dlg=c.createGain();FX.sp.connect(FX.dl,1);FX.dl.connect(FX.dlg);FX.dlg.connect(FX.mg,0,1);
+  FX.lc=c.createDynamicsCompressor();FX.mk=c.createGain();FX.mg.connect(FX.lc);FX.lc.connect(FX.mk);FX.mk.connect(out);
+  FX.amb=c.createConvolver();FX.amb.buffer=reverb?reverb.buffer:null;FX.as=c.createGain();FX.mk.connect(FX.as);FX.as.connect(FX.amb);FX.amb.connect(out);
+  applyFx()}
+function applyFx(){try{localStorage.setItem('rp-fx',JSON.stringify(FS))}catch(e){}
+  if(!FX.eq||!ctx)return;const t=ctx.currentTime;FX.eq.forEach((f,i)=>f.gain.setTargetAtTime(FS.eq[i],t,.05));
+  const w=FS.sur?1+FS.width/100*1.2:1,a=(1+w)/2,b=(1-w)/2;[FX.ll,FX.rr].forEach(g=>g.gain.setTargetAtTime(a,t,.05));[FX.lr,FX.rl].forEach(g=>g.gain.setTargetAtTime(b,t,.05));
+  FX.dlg.gain.setTargetAtTime(FS.sur?.18*FS.width/100:0,t,.05);
+  FX.as.gain.setTargetAtTime(FS.amb/100*.6,t,.1);
+  FX.lc.threshold.value=FS.loud?-28:0;FX.lc.ratio.value=FS.loud?5:1;FX.lc.knee.value=FS.loud?12:0;FX.mk.gain.setTargetAtTime(FS.loud?1.7:1,t,.1)}
+$('bands').innerHTML=BANDS.map((b,i)=>`<div class="band"><output id="bo${i}">0</output><input type="range" id="bd${i}" min="-12" max="12" step="1" value="0" aria-label="${b.n} ${b.l}"><b>${b.n}</b><span>${b.l}</span></div>`).join('');
+function syncFxUi(){BANDS.forEach((b,i)=>{$('bd'+i).value=FS.eq[i];$('bo'+i).textContent=(FS.eq[i]>0?'+':'')+FS.eq[i]});
+  $('eqPresets').innerHTML=Object.keys(EQP).map(k=>`<button class="chip" data-p="${k}" aria-pressed="${FS.preset==k}">${k}</button>`).join('');
+  $('fxSur').checked=FS.sur;$('fxWidth').value=FS.width;$('oWidth').textContent=FS.width+'%';$('fxAmb').value=FS.amb;$('oAmb').textContent=FS.amb+'%';$('fxLoud').checked=FS.loud;
+  $('fxBtn3').classList.toggle('on',FS.preset!='Piatto'||FS.sur||FS.loud||FS.amb!=FXD.amb);drawEq()}
+BANDS.forEach((b,i)=>$('bd'+i).oninput=e=>{FS.eq[i]=+e.target.value;FS.preset=Object.keys(EQP).find(k=>EQP[k].every((v,j)=>v==FS.eq[j]))||'Personalizzato';applyFx();syncFxUi()});
+$('eqPresets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;FS.preset=b.dataset.p;FS.eq=[...EQP[FS.preset]];applyFx();syncFxUi()};
+$('fxSur').onchange=e=>{FS.sur=e.target.checked;applyFx();syncFxUi()};
+$('fxWidth').oninput=e=>{FS.width=+e.target.value;if(!FS.sur)FS.sur=true;applyFx();syncFxUi()};
+$('fxAmb').oninput=e=>{FS.amb=+e.target.value;applyFx();syncFxUi()};
+$('fxLoud').onchange=e=>{FS.loud=e.target.checked;applyFx();syncFxUi()};
+$('fxReset').onclick=()=>{FS=Object.assign({},FXD,{eq:[...FXD.eq]});applyFx();syncFxUi()};
+function eqDb(f){let d=0;BANDS.forEach((b,i)=>{const g=FS.eq[i],x=Math.log2(f/b.f);
+  if(b.t=='lowshelf')d+=g/(1+Math.exp(x*3));else if(b.t=='highshelf')d+=g/(1+Math.exp(-x*3));else d+=g*Math.exp(-(x*x)/(2*.55*.55))});return d}
+function drawEq(){const c=$('eqcv');if(!c||$('sheet').hidden)return;const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);
+  const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--acc').trim(),line=cs.getPropertyValue('--line').trim(),mute=cs.getPropertyValue('--mute').trim();
+  const X=f=>Math.log10(f/20)/Math.log10(1000)*w,Y=db=>h/2-db/14*(h/2-10);
+  g.strokeStyle=line;g.lineWidth=1;[-12,-6,0,6,12].forEach(v=>{g.beginPath();g.moveTo(0,Y(v));g.lineTo(w,Y(v));g.stroke()});
+  g.fillStyle=mute;g.font='11px Figtree,sans-serif';[['100',100],['1k',1000],['10k',10000]].forEach(([l,f])=>g.fillText(l,X(f)+3,h-4));
+  g.beginPath();for(let x=0;x<=w;x+=2){const f=20*Math.pow(1000,x/w);const y=Y(eqDb(f));x?g.lineTo(x,y):g.moveTo(x,y)}
+  g.strokeStyle=acc;g.lineWidth=2.5;g.stroke();g.lineTo(w,h);g.lineTo(0,h);g.closePath();g.globalAlpha=.15;g.fillStyle=acc;g.fill();g.globalAlpha=1;
+  BANDS.forEach((b,i)=>{g.beginPath();g.arc(X(b.f),Y(eqDb(b.f)),4,0,7);g.fillStyle=acc;g.fill()})}
+syncFxUi();
 
 /* ---------- visuals ---------- */
 const cv=$('cv'),g2=cv.getContext('2d');let W=0,H=0,data=new Uint8Array(256);
@@ -568,7 +722,7 @@ function draw(ts){
   if(vin){const on=playing&&!reduce;vSpd+=((on?2*Math.PI*33.3/60:0)-vSpd)*Math.min(1,dt*2.5);vAng+=vSpd*dt;armP+=((playing?1:0)-armP)*Math.min(1,dt*3)}
   if(vin&&mode=='relax'){
     for(let k=0;k<3;k++){g2.beginPath();const y0=H*(.68+k*.07);for(let x=0;x<=W;x+=8)g2.lineTo(x,y0+Math.sin(x/90+t*(.4+k*.15)+k)*(6+k*3));g2.lineTo(W,H);g2.lineTo(0,H);g2.closePath();g2.fillStyle=mix(acc2,bg,18+k*12);g2.fill()}
-    const R0=Math.min(W*.36,H*.36);drawVinyl(W/2-R0*.12,H*.42,R0,nowInfo(),acc);
+    const R0=Math.min(W,H)*.39;drawVinyl(W/2-R0*.1,H/2,R0,nowInfo(),acc);
     if($('breath').checked&&playing){const p=t%10;g2.fillStyle=acc;g2.font='800 18px Figtree,sans-serif';g2.textAlign='left';g2.textBaseline='top';g2.fillText(p<4?'Inspira':'Espira',18,16);
       g2.fillStyle=mix(acc,bg,25);g2.fillRect(18,42,90,4);g2.fillStyle=acc;g2.fillRect(18,42,90*(p<4?p/4:1-(p-4)/6),4)}
   }else if(mode=='relax'){
@@ -587,7 +741,7 @@ function draw(ts){
     for(let i=0;i<n;i++){const v=playing&&src.gym.type=='web'?.25+.45*Math.abs(Math.sin(i*.55+t*3.2))*(.6+.4*Math.abs(Math.sin(t*4.2))):playing?data[Math.floor(i*96/n)+2]/255:.08+.06*Math.sin(i*.7+t*2);const h=v*H*.62+4;
       g2.fillStyle=i%7==3?acc2:acc;g2.globalAlpha=.35+v*.65;g2.fillRect(i*bw+2,H*.7-h,bw-4,h);g2.globalAlpha=.15;g2.fillRect(i*bw+2,H*.7+4,bw-4,h*.35)}
     g2.globalAlpha=1;
-    if(vin){const R0=Math.min(W*.34,H*.34);drawVinyl(W/2-R0*.12,H*.42,R0,nowInfo(),acc)}
+    if(vin){const R0=Math.min(W,H)*.39;drawVinyl(W/2-R0*.1,H/2,R0,nowInfo(),acc)}
   }
   drawWave(t);requestAnimationFrame(draw);
 }
