@@ -242,7 +242,7 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
       <button class="play" id="playBtn" aria-label="Avvia"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M7 4l14 8-14 8z"/></svg></button>
       <button class="ib" id="prevBtn" aria-label="Brano precedente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
       <button class="ib" id="nextBtn" aria-label="Brano successivo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-      <div class="seg" role="group" aria-label="Modalità">
+      <div class="seg" role="group" aria-label="Modalità" hidden>
         <button id="mRelax" aria-pressed="true">Relax massaggio</button>
         <button id="mGym" aria-pressed="false">Palestra</button>
       </div>
@@ -462,7 +462,7 @@ let db=null;
 function dbOpen(){return new Promise(res=>{try{const r=indexedDB.open('relax-palestra',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 function dbPut(o){try{db&&db.transaction('songs','readwrite').objectStore('songs').put(o)}catch(e){}}
 function dbDel(id){try{db&&db.transaction('songs','readwrite').objectStore('songs').delete(id)}catch(e){}}
-dbOpen().then(d=>{db=d;if(!db)return;try{const q=db.transaction('songs').objectStore('songs').getAll();q.onsuccess=()=>{setTimeout(()=>{['relax','gym'].forEach(m=>{if(!playing&&mine[m].length&&src[m].type=='gen')src[m]={type:'file',i:0}});renderLists();showIdle()},0);(q.result||[]).forEach(o=>{if(mine[o.mode]){const it={id:o.id,name:o.name,url:URL.createObjectURL(o.blob)};mine[o.mode].push(it);addArt(it,o.blob)}});renderLists()}}catch(e){}});
+dbOpen().then(d=>{db=d;if(!db)return;try{const q=db.transaction('songs').objectStore('songs').getAll();q.onsuccess=()=>{setTimeout(()=>{['relax','gym'].forEach(m=>{if(!playing&&mine[m].length&&src[m].type=='gen')src[m]={type:'file',i:0}});renderLists();showIdle()},0);(q.result||[]).forEach(o=>{if(mine[o.mode]){if(o.mode!='relax'){o.mode='relax';dbPut(o)}const it={id:o.id,name:o.name,url:URL.createObjectURL(o.blob)};mine.relax.push(it);addArt(it,o.blob)}});renderLists()}}catch(e){}});
 
 /* ---------- audio core ---------- */
 function initAudio(){
