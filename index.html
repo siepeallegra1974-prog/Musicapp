@@ -107,6 +107,12 @@ input[type=range]{flex:1;accent-color:var(--acc);height:28px}
 .wt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wt b small{display:block;font-weight:400;font-size:13px;opacity:.75}
 .wt em{font-style:normal;font-size:14px;opacity:.75;font-variant-numeric:tabular-nums}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.upbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:var(--acc);color:#111;font-weight:800;min-height:20px}
+.upbtn:hover{filter:brightness(1.08)}.upbtn:active{transform:scale(.97)}
+.upbtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.upbtn svg{width:20px;height:20px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:30;max-width:calc(100% - 32px)}
 footer{color:var(--mute);font-size:14px;margin-top:8px}
 </style>
 
@@ -116,9 +122,12 @@ footer{color:var(--mute);font-size:14px;margin-top:8px}
 <div class="wrap">
   <header>
     <h1>Relax e Palestra</h1>
+    <div class="hbtns">
+    <button class="upbtn" id="upBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Carica musica</button>
     <div class="seg" role="group" aria-label="Modalità">
       <button id="mRelax" aria-pressed="true">Relax massaggio</button>
       <button id="mGym" aria-pressed="false">Palestra</button>
+    </div>
     </div>
   </header>
 
@@ -311,8 +320,10 @@ function skip(d){const m=mode,cur=src[m];
   $(c+'Mine').onclick=e=>{const d=e.target.closest('[data-del]');if(d){removeSong(m,+d.dataset.del);return}const b=e.target.closest('.trk');if(b)pick(m,{type:'file',i:+b.dataset.i})};
   $(c+'File').onchange=e=>{const fs=[...e.target.files];fs.forEach(f=>{const id=Date.now()+'-'+Math.random().toString(36).slice(2);const name=f.name.replace(/\.[^.]+$/,'');
     mine[m].push({id,name,url:URL.createObjectURL(f)});dbPut({id,mode:m,name,blob:f})});e.target.value='';
-    if(fs.length)pick(m,{type:'file',i:mine[m].length-fs.length});};
+    if(fs.length){pick(m,{type:'file',i:mine[m].length-fs.length});toast(fs.length==1?'Brano aggiunto a «Le mie canzoni»':fs.length+' brani aggiunti a «Le mie canzoni»');$(c+'Mine').scrollIntoView({behavior:'smooth',block:'center'})}};
 });
+$('upBtn').onclick=()=>$(mode[0]+'File').click();
+let toastT;function toast(t){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
 function removeSong(m,i){const f=mine[m][i];if(!f)return;const was=src[m].type=='file'&&src[m].i==i;mine[m].splice(i,1);try{URL.revokeObjectURL(f.url)}catch(e){}dbDel(f.id);
   if(src[m].type=='file'&&src[m].i>i)src[m].i--;
   if(was)pick(m,{type:'gen',k:Object.keys(LIB[m])[0]});else renderLists()}
