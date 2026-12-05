@@ -67,6 +67,16 @@ button{font:inherit}
 .seg button{all:unset;cursor:pointer;padding:8px 16px;border-radius:999px;font-weight:700;color:var(--mute);font-size:15px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg button:focus-visible{outline:2px solid var(--acc)}
+.search{display:flex;align-items:center;gap:8px;background:var(--raise);border-radius:999px;padding:0 6px 0 14px;height:44px;flex:1;max-width:360px;border:1px solid transparent;color:var(--mute)}
+.search:focus-within{border-color:var(--ink);color:var(--ink)}
+.search svg{width:20px;height:20px;flex:none}
+.search input{all:unset;flex:1;font-size:16px;color:var(--ink);min-width:0}
+.search input::placeholder{color:var(--mute)}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.search button{all:unset;cursor:pointer;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--mute)}
+.search button:hover{color:var(--ink)}
+.nores{color:var(--mute);padding:14px 10px;margin:0}
+.sec.nomatch{display:none}
 .sec{padding:8px 28px 22px}
 .sec h2{font-size:24px;letter-spacing:-.02em;margin:10px 0 12px;font-weight:800}
 .thead{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;padding:0 10px 8px;border-bottom:1px solid var(--line);margin-bottom:8px;color:var(--mute);font-size:14px}
@@ -174,6 +184,7 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
   .status{justify-content:center}
   .actions{padding:12px 16px;flex-wrap:wrap}
   .seg{margin-left:0;order:-1;width:100%;justify-content:center}
+  .search{order:5;max-width:none;flex-basis:100%}
   .seg button{flex:1;text-align:center}
   .sec{padding:6px 16px 18px}
   footer{padding:8px 16px 24px}
@@ -226,6 +237,7 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
       <button class="play" id="playBtn" aria-label="Avvia"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M7 4l14 8-14 8z"/></svg></button>
       <button class="ib" id="prevBtn" aria-label="Brano precedente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
       <button class="ib" id="nextBtn" aria-label="Brano successivo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" placeholder="Cerca brani, album, suoni…" autocomplete="off" aria-label="Cerca"><button type="button" id="qX" aria-label="Cancella ricerca" hidden>×</button></label>
       <div class="seg" role="group" aria-label="Modalità">
         <button id="mRelax" aria-pressed="true">Relax massaggio</button>
         <button id="mGym" aria-pressed="false">Palestra</button>
@@ -402,7 +414,7 @@ const energyCut=()=>{const e=+$('energy').value/100;return 400+e*e*15000};
 
 /* ---------- library ---------- */
 const LIB={relax:MOODS,gym:STYLES};
-function renderLists(){try{updHero()}catch(e){}
+function renderLists(){try{updHero()}catch(e){}setTimeout(applyQ,0);
   ['relax','gym'].forEach(m=>{const c=m[0],cur=src[m];
     $(c+'Web').innerHTML=WEB[m].map((w,i)=>{const on=cur.type=='web'&&cur.i==i;return `<button class="wt" data-w="${i}" aria-pressed="${on}"><span class="cov" style="background:${covBg(w.t)}">${on&&playing?'▶':''}</span><b>${w.t}<small>${w.a}</small></b><em>${fmt(w.d)}</em></button>`}).join('');
     $(c+'Tracks').innerHTML=Object.entries(LIB[m]).map(([k,t])=>`<button class="trk" data-k="${k}" aria-pressed="${cur.type=='gen'&&cur.k==k}"><b>${t.name}</b><span>${t.d}</span></button>`).join('');
@@ -602,8 +614,17 @@ $('mRelax').onclick=()=>setMode('relax');$('mGym').onclick=()=>setMode('gym');
 $('nRelax').onclick=()=>setMode('relax');$('nGym').onclick=()=>setMode('gym');
 function updHero(){const r=mode=='relax',tot=WEB[mode].reduce((a,w)=>a+w.d,0);$('hTitle').textContent=r?'Relax massaggio':'Palestra';
   $('hMeta').innerHTML='<b>Kevin MacLeod</b> · '+WEB[mode].length+' brani, circa '+String(Math.round(tot/3600*10)/10).replace('.',',')+' ore'+(mine[mode].length?' · '+mine[mode].length+' tue canzoni':'');
-  $('nRelax').setAttribute('aria-pressed',r);$('nGym').setAttribute('aria-pressed',!r)}
+  $('nRelax').setAttribute('aria-pressed',r);$('nGym').setAttribute('aria-pressed',!r);if($('q'))setTimeout(applyQ,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.go+(mode=='relax'?'r':'g'));if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function applyQ(){const q=norm($('q').value.trim()),c=mode[0];$('qX').hidden=!q;
+  const test=el=>!q||norm(el.textContent).includes(q);let tot=0;
+  [[c+'Web','.wt'],[c+'Mine','.mrow'],[c+'Tracks','.trk']].forEach(([id,sel])=>{const box=$(id);let n=0;box.querySelectorAll(sel).forEach(el=>{const ok=test(el);el.hidden=!ok;if(ok)n++});tot+=n;
+    let nr=box.querySelector('.nores');if(q&&!n&&id.endsWith('Web')){if(!nr){nr=document.createElement('p');nr.className='nores';box.appendChild(nr)}nr.textContent='Nessun brano trovato per «'+$('q').value.trim()+'».'}else if(nr)nr.remove();
+    const sec=box.closest('.sec');if(sec&&!id.endsWith('Web'))sec.classList.toggle('nomatch',!!q&&!n)});
+  document.querySelectorAll('[data-show="'+mode+'"] .sec').forEach(sec=>{if(!sec.querySelector('#'+c+'Web,#'+c+'Mine,#'+c+'Tracks'))sec.classList.toggle('nomatch',!!q)})}
+$('q').addEventListener('input',applyQ);$('q').addEventListener('keydown',e=>{if(e.key=='Enter'){const f=document.querySelector('[data-show="'+mode+'"] .wt:not([hidden]),[data-show="'+mode+'"] .mrow:not([hidden]) .trk,[data-show="'+mode+'"] #'+mode[0]+'Tracks .trk:not([hidden])');if(f){f.click();if(!playing)start()}}if(e.key=='Escape'){$('q').value='';applyQ()}});
+$('qX').onclick=()=>{$('q').value='';applyQ();$('q').focus()};
 $('upBtn2').onclick=()=>$('upBtn').click();
 ['fxBtn','fxBtn2','fxBtn3'].forEach(id=>$(id).onclick=()=>{$('sheet').hidden=!$('sheet').hidden;if(!$('sheet').hidden){drawEq();$('sheetX').focus()}});
 $('sheetX').onclick=()=>$('sheet').hidden=true;
