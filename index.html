@@ -221,7 +221,6 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
     <button class="nav" data-go="secMine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Brani</button>
     <button class="nav" id="nSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Cerca</button>
     <button class="nav" data-go="secMine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>Le mie canzoni</button>
-    <button class="nav" data-go="secGen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h3l3-8 4 16 4-12 2 4h4"/></svg>Suoni generati</button>
     <button class="nav" data-go="secTimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Timer</button>
     <button class="nav" id="fxBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Impostazioni audio</button>
     <button class="upbtn" id="upBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Carica musica</button>
@@ -258,7 +257,7 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
         <label class="chip upl" for="rFile"><input type="file" id="rFile" accept="audio/*" multiple hidden>+ Aggiungi canzoni</label>
         <p class="note">MP3 dal telefono o dal computer, ad esempio dalla Libreria audio di YouTube Studio, da <a href="https://pixabay.com/music/search/relaxing/" target="_blank" rel="noopener">Pixabay Music</a> o da <a href="https://incompetech.com/music/royalty-free/music.html" target="_blank" rel="noopener">Incompetech</a>. Restano salvati solo su questo dispositivo.</p>
       </section>
-      <section class="sec" id="secGenr">
+      <section class="sec" id="secGenr" hidden>
         <h2>Suoni generati</h2>
         <div class="tracks" id="rTracks"></div>
         <div class="cols" style="margin-top:16px">
@@ -274,7 +273,7 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
         <h2>Durata del massaggio</h2>
         <div class="box">
           <div class="chips" id="durs"></div>
-          <p class="note">Nell'ultimo minuto la musica sfuma piano e alla fine suona una campanella.</p>
+          <p class="note">Nell'ultimo minuto la musica sfuma piano e alla fine suona una campanella dolce.</p>
           <label class="toggle"><input type="checkbox" id="breath" checked> Mostra la guida al respiro (4 s inspira, 6 s espira)</label>
         </div>
       </section>
@@ -301,7 +300,7 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
           <label class="toggle"><input type="checkbox" id="useInt" checked> Usa il timer (beep negli ultimi 3 secondi, musica attenuata nel recupero)</label>
         </div>
       </section>
-      <section class="sec" id="secGeng">
+      <section class="sec" id="secGeng" hidden>
         <h2>Suoni generati</h2>
         <div class="tracks" id="gTracks"></div>
         <div class="box" style="margin-top:16px">
@@ -319,7 +318,7 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
     </div>
     <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" placeholder="Cerca brani, album, suoni…" autocomplete="off" aria-label="Cerca"><button type="button" id="qX" aria-label="Cancella ricerca" hidden>×</button></label>
     <div class="chips sfilt" id="sFilt">
-      <button class="chip" data-f="all" aria-pressed="true">Tutto</button><button class="chip" data-f="mine" aria-pressed="false">Le mie canzoni</button><button class="chip" data-f="gen" aria-pressed="false">Suoni generati</button>
+      <button class="chip" data-f="all" aria-pressed="true">Tutto</button><button class="chip" data-f="mine" aria-pressed="false">Le mie canzoni</button>
     </div>
     <p class="scount" id="sCount"></p>
     <div class="wlist" id="sRes"></div>
@@ -436,7 +435,7 @@ function pick(m,s){src[m]=s;
 function skip(d){const m=mode,cur=src[m];
   if(cur.type=='web'){pick(m,{type:'web',i:(cur.i+d+WEB[m].length)%WEB[m].length});return}
   if(cur.type=='file'&&mine[m].length){pick(m,{type:'file',i:(cur.i+d+mine[m].length)%mine[m].length});return}
-  const keys=Object.keys(LIB[m]),i=keys.indexOf(cur.k);pick(m,{type:'gen',k:keys[(i+d+keys.length)%keys.length]})}
+  if(mine[m].length)pick(m,{type:'file',i:0})}
 ['r','g'].forEach(c=>{const m=c=='r'?'relax':'gym';
   $(c+'Web').onclick=e=>{const b=e.target.closest('.wt');if(b)pick(m,{type:'web',i:+b.dataset.w})};
   $(c+'Tracks').onclick=e=>{const b=e.target.closest('.trk');if(b)pick(m,{type:'gen',k:b.dataset.k})};
@@ -458,7 +457,7 @@ async function readArt(blob){try{const b=new Uint8Array(await blob.slice(0,Math.
 function addArt(f,blob){readArt(blob).then(a=>{if(a){f.art=a;lastNow='';renderLists()}})}
 function removeSong(m,i){const f=mine[m][i];if(!f)return;const was=src[m].type=='file'&&src[m].i==i;mine[m].splice(i,1);try{URL.revokeObjectURL(f.url)}catch(e){}dbDel(f.id);
   if(src[m].type=='file'&&src[m].i>i)src[m].i--;
-  if(was)pick(m,{type:'gen',k:Object.keys(LIB[m])[0]});else renderLists()}
+  if(was){if(mine[m].length)pick(m,{type:'file',i:Math.min(i,mine[m].length-1)});else{if(playing&&m==mode)stop();src[m]={type:'gen',k:''};renderLists();showIdle()}}else renderLists()}
 let db=null;
 function dbOpen(){return new Promise(res=>{try{const r=indexedDB.open('relax-palestra',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 function dbPut(o){try{db&&db.transaction('songs','readwrite').objectStore('songs').put(o)}catch(e){}}
@@ -519,6 +518,11 @@ function bell(m,when,amp=.12,dest){const t=when||ctx.currentTime,o=ctx.createOsc
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+5);
   o.connect(g);o2.connect(g2);g2.connect(g);g.connect(dest||R.Bell);o.start(t);o2.start(t);o.stop(t+5.1);o2.stop(t+5.1)}
 function bellLoop(){if(!R.bus)return;const sc=MOODS[mood].scale;bell(sc[Math.random()*sc.length|0],0,.06+Math.random()*.06);R.bellT=setTimeout(bellLoop,2500+Math.random()*5000)}
+function softBell(dest){const t0=ctx.currentTime+.6;
+  [[0,69,.16],[3.2,64,.12],[6.6,69,.09]].forEach(([dt,m,amp])=>{const f=mtof(m),t=t0+dt;
+    [[1,1],[2.76,.35],[5.4,.12],[1.003,.6]].forEach(([r,a])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f*r;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp*a,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+(r>2?4:9));
+      o.connect(g);g.connect(dest);o.start(t);o.stop(t+9.2)})})}
 function stopRelax(fade=1.5){
   if(!R.bus)return;const bus=R.bus,srcs=R.srcs,rv=R.rv,t=ctx.currentTime;clearInterval(R.chordT);clearTimeout(R.bellT);
   bus.gain.cancelScheduledValues(t);bus.gain.setValueAtTime(bus.gain.value,t);bus.gain.linearRampToValueAtTime(0,t+fade);
@@ -566,10 +570,10 @@ function startWeb(){const w=WEB[mode][src[mode].i];if(webEl.src!=w.u)webEl.src=w
 function stopWeb(){webEl.pause()}
 webEl.onended=()=>{if(playing&&src[mode].type=='web')skip(1)};
 webEl.onerror=()=>{if(playing&&src[mode].type=='web'&&webEl.src){$('subTxt').textContent='Brano non disponibile, passo al successivo';setTimeout(()=>skip(1),1500)}};
-function startSource(){if(src[mode].type=='web'){startWeb();return}if(src[mode].type=='file'&&startFile())return;if(src[mode].type=='file')src[mode]={type:'gen',k:mode=='relax'?mood:style};mode=='relax'?startRelax():startGym()}
+function startSource(){if(src[mode].type=='web'){startWeb();return}if(src[mode].type=='file'&&startFile())return;}
 function restartSource(){stopRelax(.8);stopGym();stopFile();stopWeb();startSource();if(mode=='gym')setGymLevel();else if(T.fading){const b=curBus();if(b)b.gain.setTargetAtTime(0,ctx.currentTime,2)}}
 const curBus=()=>src[mode].type=='file'?fileBus:src[mode].type=='web'?null:R.bus;
-const srcName=()=>src[mode].type=='web'?WEB[mode][src[mode].i].t:src[mode].type=='file'?fileName:(mode=='relax'?MOODS[mood].name:STYLES[style].name);
+const srcName=()=>src[mode].type=='web'?WEB[mode][src[mode].i].t:src[mode].type=='file'?fileName:'Nessuna canzone';
 
 /* ---------- timers ---------- */
 const T={};const I={phase:null};let tick=null;
@@ -585,7 +589,7 @@ function loop(){
     if(T.end){const left=(T.end-now)/1000;$('bigTxt').textContent=fmt(left);
       if(left<=60&&!T.fading){T.fading=true;if(curBus())curBus().gain.setTargetAtTime(.0,ctx.currentTime,Math.max(left,1)/3.5)}
       if(T.fading&&src.relax.type=='web')webLevel(left/60);
-      if(left<=0){const d=ctx.createGain();d.connect(master);d.connect(reverb);[0,1.2,2.4].forEach(x=>bell(76,ctx.currentTime+x,.18,d));stop();$('subTxt').textContent='Massaggio terminato';$('bigTxt').textContent='0:00';return}
+      if(left<=0){const d=ctx.createGain();d.connect(master);d.connect(reverb);softBell(d);stop();$('subTxt').textContent='Massaggio terminato';$('bigTxt').textContent='0:00';return}
       $('subTxt').textContent=srcName()+(T.fading?' · sto sfumando':' · rimanente')}
     else{$('bigTxt').textContent=fmt((now-T.start)/1000);$('subTxt').textContent=srcName()+' · senza fine'}
   }else{
@@ -600,12 +604,14 @@ function loop(){
   }
   tick=requestAnimationFrame(loop);
 }
-function showIdle(){if(playing)return;if(mode=='relax'){$('bigTxt').textContent=dur?fmt(dur*60):'∞';$('subTxt').textContent=(src.relax.type=='web'?WEB.relax[src.relax.i].t:src.relax.type=='file'?mine.relax[src.relax.i]?.name:MOODS[mood].name)+' · premi play per iniziare'}
-  else{$('bigTxt').textContent=$('useInt').checked?fmt(+$('work').value):$('bpm').value+' BPM';$('subTxt').textContent=(src.gym.type=='web'?WEB.gym[src.gym.i].t:src.gym.type=='file'?mine.gym[src.gym.i]?.name:STYLES[style].name)+' · premi play per iniziare'}}
+function showIdle(){if(playing)return;if(mode=='relax'){$('bigTxt').textContent=dur?fmt(dur*60):'∞';$('subTxt').textContent=(src.relax.type=='web'?WEB.relax[src.relax.i].t:src.relax.type=='file'?mine.relax[src.relax.i]?.name:'Carica una canzone')+' · premi play per iniziare'}
+  else{$('bigTxt').textContent=$('useInt').checked?fmt(+$('work').value):'▶';$('subTxt').textContent=(src.gym.type=='web'?WEB.gym[src.gym.i].t:src.gym.type=='file'?mine.gym[src.gym.i]?.name:'Carica una canzone')+' · premi play per iniziare'}}
 
 /* ---------- transport ---------- */
 const ICON_PAUSE='<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',ICON_PLAY='<path d="M7 4l14 8-14 8z"/>',ICON_STOP='<rect x="6" y="6" width="12" height="12" rx="2"/>';
 async function start(){
+  if(!mine[mode].length){toast('Carica prima una canzone con «Carica musica»');$(mode[0]+'File').click();return}
+  if(src[mode].type!='file'||!mine[mode][src[mode].i])src[mode]={type:'file',i:0};
   initAudio();try{await ctx.resume()}catch(e){}
   playing=true;$('playIcon').innerHTML=ICON_PAUSE;$('playBtn').setAttribute('aria-label','Ferma');
   startSource();if(mode=='relax'){T.start=performance.now();startTimer()}else startIntervals()
@@ -623,7 +629,7 @@ function setMode(m){if(m==mode)return;const was=playing;if(playing)stop();mode=m
 $('mRelax').onclick=()=>setMode('relax');$('mGym').onclick=()=>setMode('gym');
 
 function updHero(){const r=mode=='relax',tot=WEB[mode].reduce((a,w)=>a+w.d,0);$('hTitle').textContent=r?'Relax massaggio':'Palestra';
-  $('hMeta').innerHTML='<b>Le tue canzoni</b> · '+(mine[mode].length?mine[mode].length+(mine[mode].length==1?' brano':' brani'):'nessun brano caricato')+' · '+Object.keys(LIB[mode]).length+' suoni generati';
+  $('hMeta').innerHTML='<b>Le tue canzoni</b> · '+(mine[mode].length?mine[mode].length+(mine[mode].length==1?' brano':' brani'):'nessun brano caricato');
   }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeSearch();const el=$(b.dataset.go+(mode=='relax'?'r':'g'));if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
 function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
@@ -631,7 +637,7 @@ function applyQ(){}
 let sF='all';
 function sItems(){const out=[];['relax','gym'].forEach(m=>{WEB[m].forEach((w,i)=>out.push({m,k:m,src:{type:'web',i},t:w.t,a:'Kevin MacLeod · '+w.a,d:w.d,c:covBg(w.t)}));
   mine[m].forEach((f,i)=>out.push({m,k:'mine',src:{type:'file',i},t:f.name,a:'La mia canzone',c:f.art?`center/cover url(${f.art})`:covBg(f.name)}));
-  Object.entries(LIB[m]).forEach(([k,L])=>out.push({m,k:'gen',src:{type:'gen',k},t:L.name,a:'Suono generato · '+L.d,c:covBg(L.name)}))});return out}
+});return out}
 let sList=[];
 function renderSearch(){const q=norm($('q').value.trim());$('qX').hidden=!q;
   sList=sItems().filter(x=>(sF=='all'||x.k==sF)&&(!q||norm(x.t+' '+x.a).includes(q)));
@@ -657,7 +663,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')$('sheet').hidden=tru
 function nowInfo(m=mode){const s=src[m];
   if(s.type=='web'){const w=WEB[m][s.i];return{t:w.t,a:'Kevin MacLeod · '+w.a,el:webEl,d:w.d}}
   if(s.type=='file'){const f=mine[m][s.i];return{t:f?f.name:'',a:'La mia canzone',el:audioEl,art:f&&f.art}}
-  const L=m=='relax'?MOODS[mood]:STYLES[style];return{t:L.name,a:'Suono generato · '+L.d,el:null}}
+  return{t:'Nessuna canzone',a:'Carica la tua musica',el:null}}
 let lastNow='';
 function updateNow(){const n=nowInfo(),key=mode+n.t+playing+(n.art||'');
   const el=n.el,cur=el&&playing?el.currentTime||0:0,dur=el&&isFinite(el.duration)&&el.duration?el.duration:(n.d||0);
@@ -762,7 +768,7 @@ function drawVinyl(cx,cy,R,n,acc){const c=g2;
 function draw(ts){
   const t=reduce?0:ts/1000,cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--acc').trim(),acc2=cs.getPropertyValue('--acc2').trim(),bg=cs.getPropertyValue('--panel').trim();
   g2.fillStyle=bg;g2.fillRect(0,0,W,H);const lv=level();
-  const dt=Math.min(.1,(ts-lastTs)/1000||0);lastTs=ts;const vin=src[mode].type!='gen';
+  const dt=Math.min(.1,(ts-lastTs)/1000||0);lastTs=ts;const vin=true;
   if(vin){const on=playing&&!reduce;vSpd+=((on?2*Math.PI*33.3/60:0)-vSpd)*Math.min(1,dt*2.5);vAng+=vSpd*dt;armP+=((playing?1:0)-armP)*Math.min(1,dt*3)}
   if(vin&&mode=='relax'){
     for(let k=0;k<3;k++){g2.beginPath();const y0=H*(.68+k*.07);for(let x=0;x<=W;x+=8)g2.lineTo(x,y0+Math.sin(x/90+t*(.4+k*.15)+k)*(6+k*3));g2.lineTo(W,H);g2.lineTo(0,H);g2.closePath();g2.fillStyle=mix(acc2,bg,18+k*12);g2.fill()}
