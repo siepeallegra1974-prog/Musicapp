@@ -210,9 +210,6 @@ footer{color:var(--mute);font-size:13px;padding:8px 28px 28px}
 <div class="app">
   <nav class="side" aria-label="Libreria">
     <div class="logo"><i></i>Relax e Palestra</div>
-    <button class="nav" id="nRelax" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4 3 8 0 12-3-4-3-8 0-12z"/><path d="M4 12c3 0 6 2 8 6 2-4 5-6 8-6"/><path d="M4 20h16"/></svg>Relax massaggio</button>
-    <button class="nav" id="nGym" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>Palestra</button>
-    <div class="sep"></div>
     <div class="sl">La tua libreria</div>
     <button class="nav" data-go="secWeb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Brani</button>
     <button class="nav" data-go="secMine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>Le mie canzoni</button>
@@ -611,10 +608,10 @@ $('useInt').onchange=()=>{if(playing&&mode=='gym'){if($('useInt').checked)startI
 function setMode(m){if(m==mode)return;const was=playing;if(playing)stop();mode=m;document.documentElement.dataset.mode=m;updHero();
   $('mRelax').setAttribute('aria-pressed',m=='relax');$('mGym').setAttribute('aria-pressed',m=='gym');showIdle();if(was)start()}
 $('mRelax').onclick=()=>setMode('relax');$('mGym').onclick=()=>setMode('gym');
-$('nRelax').onclick=()=>setMode('relax');$('nGym').onclick=()=>setMode('gym');
+
 function updHero(){const r=mode=='relax',tot=WEB[mode].reduce((a,w)=>a+w.d,0);$('hTitle').textContent=r?'Relax massaggio':'Palestra';
   $('hMeta').innerHTML='<b>Kevin MacLeod</b> · '+WEB[mode].length+' brani, circa '+String(Math.round(tot/3600*10)/10).replace('.',',')+' ore'+(mine[mode].length?' · '+mine[mode].length+' tue canzoni':'');
-  $('nRelax').setAttribute('aria-pressed',r);$('nGym').setAttribute('aria-pressed',!r);if($('q'))setTimeout(applyQ,0)}
+  if($('q'))setTimeout(applyQ,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.go+(mode=='relax'?'r':'g'));if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
 function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function applyQ(){const q=norm($('q').value.trim()),c=mode[0];$('qX').hidden=!q;
