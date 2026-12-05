@@ -32,8 +32,8 @@ h1{font-size:clamp(28px,4.5vw,42px);line-height:1.05;letter-spacing:-.02em;margi
 .seg button[aria-pressed=true]{background:var(--acc);color:#111}
 .seg button:focus-visible{outline:2px solid var(--acc2)}
 .grid{display:grid;gap:20px}
-@media(min-width:880px){.grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.stage{position:sticky;top:16px}}
-.stage{position:relative;border-radius:22px;overflow:hidden;background:var(--panel);border:1px solid var(--line);height:clamp(300px,58vh,560px)}
+@media(min-width:880px){.grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.left{position:sticky;top:16px}}
+.stage{position:relative;border-radius:22px;overflow:hidden;background:var(--panel);border:1px solid var(--line);height:clamp(260px,46vh,460px)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .hud{position:absolute;inset:auto 0 0 0;padding:18px 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 85%,transparent))}
 .big{font-size:clamp(40px,8vw,72px);font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -82,11 +82,28 @@ input[type=range]{flex:1;accent-color:var(--acc);height:28px}
 .skip svg{width:20px;height:20px}
 .note a{color:var(--acc)}
 .wlist{display:flex;flex-direction:column;gap:2px;max-height:360px;overflow-y:auto;margin:0 -6px;padding:0 6px}
-.wt{all:unset;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:10px;color:var(--ink)}
+.wt{all:unset;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:10px;color:var(--ink)}
 .wt:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .wt:focus-visible{outline:2px solid var(--acc2)}
 .wt[aria-pressed=true]{background:var(--acc);color:#111}
-.wt i{font-style:normal;opacity:.6;font-variant-numeric:tabular-nums;text-align:right}
+.wt .cov{width:44px;height:44px}
+.cov{width:44px;height:44px;border-radius:6px;flex:none;display:grid;place-items:center;color:#fff;font-size:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.cov.big2{width:64px;height:64px;border-radius:8px}
+.now{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px 12px;margin-top:14px}
+.nowtop{display:flex;gap:14px;align-items:center}
+.nowtxt{min-width:0;display:flex;flex-direction:column}
+.nowtxt b{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowtxt span{color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wavebox{position:relative;height:64px;margin-top:14px;cursor:pointer;touch-action:none}
+.wavebox:focus-visible{outline:2px solid var(--acc);border-radius:6px}
+.wavebox canvas{position:absolute;inset:0;width:100%;height:100%}
+.wtime{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:6px}
+.mini{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.mini .prog{position:absolute;top:-1px;left:0;height:3px;width:0;background:var(--acc)}
+.mini .nowtxt b{font-size:15px}.mini .nowtxt span{font-size:13px}
+.mini .ctr{gap:6px}
+.mplay{background:var(--acc)!important;color:#111!important}
+.wrap{padding-bottom:110px!important}
 .wt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wt b small{display:block;font-weight:400;font-size:13px;opacity:.75}
 .wt em{font-style:normal;font-size:14px;opacity:.75;font-variant-numeric:tabular-nums}
@@ -106,6 +123,7 @@ footer{color:var(--mute);font-size:14px;margin-top:8px}
   </header>
 
   <div class="grid">
+    <div class="left">
     <div class="stage" id="stage">
       <canvas id="cv"></canvas>
       <div class="hud">
@@ -119,6 +137,12 @@ footer{color:var(--mute);font-size:14px;margin-top:8px}
           <button class="skip" id="nextBtn" aria-label="Brano successivo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
         </div>
       </div>
+    </div>
+    <div class="now">
+      <div class="nowtop"><div class="cov big2" id="nowCov"></div><div class="nowtxt"><b id="nowT">Calmant</b><span id="nowA">Kevin MacLeod · Calming</span></div></div>
+      <div class="wavebox" id="wave" role="slider" aria-label="Posizione nel brano" tabindex="0"><canvas id="wcv"></canvas></div>
+      <div class="wtime"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+    </div>
     </div>
 
     <div>
@@ -192,6 +216,16 @@ footer{color:var(--mute);font-size:14px;margin-top:8px}
         <div class="row" style="margin-top:0"><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100" value="80"><output id="oVol">80%</output></div>
       </div>
       <footer>Brani musicali: Kevin MacLeod (incompetech.com), licenza CC BY 4.0, ospitati su Internet Archive. Suoni generati: creati dal vivo nel browser. Le tue canzoni non vengono caricate da nessuna parte. Tieni lo schermo acceso durante l'uso dal telefono.</footer>
+<div class="mini" id="mini">
+  <div class="prog" id="mProg"></div>
+  <div class="cov" id="mCov"></div>
+  <div class="nowtxt"><b id="mT">Calmant</b><span id="mA">Kevin MacLeod</span></div>
+  <div class="ctr">
+    <button class="skip" id="mPrev" aria-label="Brano precedente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button class="skip mplay" id="mPlay" aria-label="Avvia"><svg viewBox="0 0 24 24" fill="currentColor" id="mIcon"><path d="M7 4l14 8-14 8z"/></svg></button>
+    <button class="skip" id="mNext" aria-label="Brano successivo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  </div>
+</div>
     </div>
   </div>
 </div>
@@ -236,6 +270,8 @@ const src={relax:{type:'web',i:0},gym:{type:'web',i:0}};
 const mine={relax:[],gym:[]};
 const WEB={"relax":[{"t":"Calmant","a":"Calming","d":204,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2003%20-%20Calmant.mp3"},{"t":"Clean Soul","a":"Calming","d":307,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2005%20-%20Clean%20Soul.mp3"},{"t":"Dream Culture","a":"Calming","d":214,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2007%20-%20Dream%20Culture.mp3"},{"t":"Enchanted Journey","a":"Calming","d":270,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2008%20-%20Enchanted%20Journey.mp3"},{"t":"Inner Light","a":"Calming","d":576,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2010%20-%20Inner%20Light.mp3"},{"t":"Meditation Impromptu 01","a":"Calming","d":213,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2012%20-%20Meditation%20Impromptu%2001.mp3"},{"t":"Meditation Impromptu 02","a":"Calming","d":249,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2013%20-%20Meditation%20Impromptu%2002.mp3"},{"t":"Meditation Impromptu 03","a":"Calming","d":255,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2014%20-%20Meditation%20Impromptu%2003.mp3"},{"t":"Silver Blue Light","a":"Calming","d":350,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2018%20-%20Silver%20Blue%20Light.mp3"},{"t":"Tranquility","a":"Calming","d":987,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2021%20-%20Tranquility.mp3"},{"t":"Windswept","a":"Calming","d":208,"u":"https://archive.org/download/Kevin-MacLeod_Calming_2014_FullAlbum/Calming/Kevin%20MacLeod%20-%2022%20-%20Windswept.mp3"},{"t":"Peace of Mind","a":"The Ambient","d":2158,"u":"https://archive.org/download/Kevin-MacLeod_The-Ambient_2014_FullAlbum/The%20Ambient/Kevin%20MacLeod%20-%2003%20-%20Peace%20of%20Mind.mp3"},{"t":"Ambiment","a":"The Ambient","d":1373,"u":"https://archive.org/download/Kevin-MacLeod_The-Ambient_2014_FullAlbum/The%20Ambient/Kevin%20MacLeod%20-%2001%20-%20Ambiment.mp3"},{"t":"Perspectives","a":"The Ambient","d":718,"u":"https://archive.org/download/Kevin-MacLeod_The-Ambient_2014_FullAlbum/The%20Ambient/Kevin%20MacLeod%20-%2004%20-%20Perspectives.mp3"},{"t":"Spacial Harvest","a":"The Ambient","d":654,"u":"https://archive.org/download/Kevin-MacLeod_The-Ambient_2014_FullAlbum/The%20Ambient/Kevin%20MacLeod%20-%2008%20-%20Spacial%20Harvest.mp3"},{"t":"Organic Meditations One","a":"Organic Meditations","d":988,"u":"https://archive.org/download/Kevin-MacLeod_Organic-Meditations_2014_FullAlbum/Organic%20Meditations/Kevin%20MacLeod%20-%2001%20-%20Organic%20Meditations%20One.mp3"},{"t":"Organic Meditations Two","a":"Organic Meditations","d":955,"u":"https://archive.org/download/Kevin-MacLeod_Organic-Meditations_2014_FullAlbum/Organic%20Meditations/Kevin%20MacLeod%20-%2002%20-%20Organic%20Meditations%20Two.mp3"},{"t":"Aretes","a":"Healing","d":276,"u":"https://archive.org/download/Kevin-MacLeod_Healing_2014_FullAlbum/Healing/Kevin%20MacLeod%20-%2001%20-%20Aretes.mp3"},{"t":"Healing","a":"Healing","d":520,"u":"https://archive.org/download/Kevin-MacLeod_Healing_2014_FullAlbum/Healing/Kevin%20MacLeod%20-%2006%20-%20Healing.mp3"},{"t":"Light Awash","a":"Healing","d":1760,"u":"https://archive.org/download/Kevin-MacLeod_Healing_2014_FullAlbum/Healing/Kevin%20MacLeod%20-%2008%20-%20Light%20Awash.mp3"},{"t":"Numinous Shine","a":"Healing","d":258,"u":"https://archive.org/download/Kevin-MacLeod_Healing_2014_FullAlbum/Healing/Kevin%20MacLeod%20-%2011%20-%20Numinous%20Shine.mp3"},{"t":"Sapphire Isle","a":"Healing","d":132,"u":"https://archive.org/download/Kevin-MacLeod_Healing_2014_FullAlbum/Healing/Kevin%20MacLeod%20-%2013%20-%20Sapphire%20Isle.mp3"},{"t":"Starry","a":"Healing","d":199,"u":"https://archive.org/download/Kevin-MacLeod_Healing_2014_FullAlbum/Healing/Kevin%20MacLeod%20-%2015%20-%20Starry.mp3"},{"t":"Wisps of Whorls","a":"Healing","d":856,"u":"https://archive.org/download/Kevin-MacLeod_Healing_2014_FullAlbum/Healing/Kevin%20MacLeod%20-%2022%20-%20Wisps%20of%20Whorls.mp3"},{"t":"White Lotus","a":"Tranquility 5","d":2072,"u":"https://archive.org/download/Kevin-MacLeod_Tranquility-5_2014_FullAlbum/Tranquility%205/Kevin%20MacLeod%20-%2001%20-%20White%20Lotus.mp3"},{"t":"Fluidscape","a":"Tranquility 5","d":1821,"u":"https://archive.org/download/Kevin-MacLeod_Tranquility-5_2014_FullAlbum/Tranquility%205/Kevin%20MacLeod%20-%2003%20-%20Fluidscape.mp3"},{"t":"Drone in D","a":"Tranquility 5","d":1283,"u":"https://archive.org/download/Kevin-MacLeod_Tranquility-5_2014_FullAlbum/Tranquility%205/Kevin%20MacLeod%20-%2004%20-%20Drone%20in%20D.mp3"}],"gym":[{"t":"Blue Scorpion","a":"Hard Electronic","d":198,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2002%20-%20Blue%20Scorpion.mp3"},{"t":"Club Diver","a":"Hard Electronic","d":146,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2003%20-%20Club%20Diver.mp3"},{"t":"Cut and Run","a":"Hard Electronic","d":215,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2005%20-%20Cut%20and%20Run.mp3"},{"t":"Double O","a":"Hard Electronic","d":235,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2006%20-%20Double%20O.mp3"},{"t":"In a Heartbeat","a":"Hard Electronic","d":218,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2009%20-%20In%20a%20Heartbeat.mp3"},{"t":"Rocket","a":"Hard Electronic","d":147,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2015%20-%20Rocket.mp3"},{"t":"Shiny Tech","a":"Hard Electronic","d":223,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2017%20-%20Shiny%20Tech.mp3"},{"t":"Steel Rods","a":"Hard Electronic","d":144,"u":"https://archive.org/download/Kevin-MacLeod_Hard-Electronic_2014_FullAlbum/Hard%20Electronic/Kevin%20MacLeod%20-%2020%20-%20Steel%20Rods.mp3"},{"t":"Bet You Can","a":"Exhilarate","d":198,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2001%20-%20Bet%20You%20Can.mp3"},{"t":"Broken Reality","a":"Exhilarate","d":218,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2003%20-%20Broken%20Reality.mp3"},{"t":"Exhilarate","a":"Exhilarate","d":145,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2006%20-%20Exhilarate.mp3"},{"t":"Noise Attack","a":"Exhilarate","d":155,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2009%20-%20Noise%20Attack.mp3"},{"t":"Pulse","a":"Exhilarate","d":176,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2010%20-%20Pulse.mp3"},{"t":"Summon the Rawk","a":"Exhilarate","d":208,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2012%20-%20Summon%20the%20Rawk.mp3"},{"t":"Tech Talk","a":"Exhilarate","d":242,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2013%20-%20Tech%20Talk.mp3"},{"t":"Twisted","a":"Exhilarate","d":187,"u":"https://archive.org/download/Kevin-MacLeod_Exhilarate_2014_FullAlbum/Exhilarate/Kevin%20MacLeod%20-%2014%20-%20Twisted.mp3"},{"t":"Firebrand","a":"Primal Drive","d":359,"u":"https://archive.org/download/Kevin-MacLeod_Primal-Drive_2014_FullAlbum/Primal%20Drive/Kevin%20MacLeod%20-%2006%20-%20Firebrand.mp3"},{"t":"StompDance","a":"Primal Drive","d":223,"u":"https://archive.org/download/Kevin-MacLeod_Primal-Drive_2014_FullAlbum/Primal%20Drive/Kevin%20MacLeod%20-%2015%20-%20StompDance.mp3"},{"t":"Thunderhead","a":"Primal Drive","d":175,"u":"https://archive.org/download/Kevin-MacLeod_Primal-Drive_2014_FullAlbum/Primal%20Drive/Kevin%20MacLeod%20-%2017%20-%20Thunderhead.mp3"},{"t":"Rite of Passage","a":"Primal Drive","d":281,"u":"https://archive.org/download/Kevin-MacLeod_Primal-Drive_2014_FullAlbum/Primal%20Drive/Kevin%20MacLeod%20-%2014%20-%20Rite%20of%20Passage.mp3"},{"t":"Big Rock","a":"Take the Lead","d":231,"u":"https://archive.org/download/Kevin-MacLeod_Take-the-Lead_2014_FullAlbum/Take%20the%20Lead/Kevin%20MacLeod%20-%2001%20-%20Big%20Rock.mp3"},{"t":"Cool Rock","a":"Take the Lead","d":209,"u":"https://archive.org/download/Kevin-MacLeod_Take-the-Lead_2014_FullAlbum/Take%20the%20Lead/Kevin%20MacLeod%20-%2004%20-%20Cool%20Rock.mp3"},{"t":"Eighties Action","a":"Take the Lead","d":171,"u":"https://archive.org/download/Kevin-MacLeod_Take-the-Lead_2014_FullAlbum/Take%20the%20Lead/Kevin%20MacLeod%20-%2006%20-%20Eighties%20Action.mp3"},{"t":"Hotrock","a":"Take the Lead","d":205,"u":"https://archive.org/download/Kevin-MacLeod_Take-the-Lead_2014_FullAlbum/Take%20the%20Lead/Kevin%20MacLeod%20-%2010%20-%20Hotrock.mp3"},{"t":"Take the Lead","a":"Take the Lead","d":225,"u":"https://archive.org/download/Kevin-MacLeod_Take-the-Lead_2014_FullAlbum/Take%20the%20Lead/Kevin%20MacLeod%20-%2017%20-%20Take%20the%20Lead.mp3"},{"t":"The Whip","a":"Take the Lead","d":236,"u":"https://archive.org/download/Kevin-MacLeod_Take-the-Lead_2014_FullAlbum/Take%20the%20Lead/Kevin%20MacLeod%20-%2018%20-%20The%20Whip.mp3"},{"t":"Show Your Moves","a":"Light Electronic","d":215,"u":"https://archive.org/download/Kevin-MacLeod_Light-Electronic_2014_FullAlbum/Light%20Electronic/Kevin%20MacLeod%20-%2012%20-%20Show%20Your%20Moves.mp3"},{"t":"Pinball Spring","a":"Light Electronic","d":236,"u":"https://archive.org/download/Kevin-MacLeod_Light-Electronic_2014_FullAlbum/Light%20Electronic/Kevin%20MacLeod%20-%2009%20-%20Pinball%20Spring.mp3"}]};
 const webEl=new Audio();webEl.preload='none';
+const hsh=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const covBg=t=>{const h=hsh(t),a=h%360,b=(a+40+(h>>9)%80)%360;return `linear-gradient(${(h>>3)%360}deg,hsl(${a} 70% 58%),hsl(${b} 65% 32%))`};
 const webVol=()=>+$('vol').value/100;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let audioEl=null,fileBus=null,fileName='';
@@ -258,7 +294,7 @@ const energyCut=()=>{const e=+$('energy').value/100;return 400+e*e*15000};
 const LIB={relax:MOODS,gym:STYLES};
 function renderLists(){
   ['relax','gym'].forEach(m=>{const c=m[0],cur=src[m];
-    $(c+'Web').innerHTML=WEB[m].map((w,i)=>{const on=cur.type=='web'&&cur.i==i;return `<button class="wt" data-w="${i}" aria-pressed="${on}"><i>${on&&playing?'▶':i+1}</i><b>${w.t}<small>${w.a}</small></b><em>${fmt(w.d)}</em></button>`}).join('');
+    $(c+'Web').innerHTML=WEB[m].map((w,i)=>{const on=cur.type=='web'&&cur.i==i;return `<button class="wt" data-w="${i}" aria-pressed="${on}"><span class="cov" style="background:${covBg(w.t)}">${on&&playing?'▶':''}</span><b>${w.t}<small>${w.a}</small></b><em>${fmt(w.d)}</em></button>`}).join('');
     $(c+'Tracks').innerHTML=Object.entries(LIB[m]).map(([k,t])=>`<button class="trk" data-k="${k}" aria-pressed="${cur.type=='gen'&&cur.k==k}"><b>${t.name}</b><span>${t.d}</span></button>`).join('');
     $(c+'Mine').innerHTML=mine[m].length?mine[m].map((f,i)=>`<div class="mrow"><button class="trk" data-i="${i}" aria-pressed="${cur.type=='file'&&cur.i==i}"><b>${esc(f.name)}</b><span>la mia canzone</span></button><button class="del" data-del="${i}" aria-label="Rimuovi ${esc(f.name)}">×</button></div>`).join(''):'<p class="note" style="margin:0">Nessuna canzone aggiunta. Aggiungi i tuoi brani preferiti e sceglili da qui.</p>';
   })}
@@ -382,7 +418,7 @@ function stopGym(){if(!G.bus)return;clearInterval(G.timer);const b=G.bus;b.gain.
 function startFile(){const f=mine[mode][src[mode].i];if(!f)return false;fileName=f.name;audioEl.src=f.url;audioEl.currentTime=0;
   fileBus.gain.cancelScheduledValues(ctx.currentTime);fileBus.gain.setTargetAtTime(1,ctx.currentTime,.3);audioEl.play().catch(()=>{});return true}
 function stopFile(){if(!audioEl)return;audioEl.pause();fileBus.gain.cancelScheduledValues(ctx.currentTime);fileBus.gain.setTargetAtTime(0,ctx.currentTime,.05)}
-function startWeb(){const w=WEB[mode][src[mode].i];webEl.src=w.u;webEl.volume=webVol()*(mode=='gym'&&I.phase=='rest'?.4:1);webEl.play().catch(()=>{});renderLists()}
+function startWeb(){const w=WEB[mode][src[mode].i];if(webEl.src!=w.u)webEl.src=w.u;webEl.volume=webVol()*(mode=='gym'&&I.phase=='rest'?.4:1);webEl.play().catch(()=>{});renderLists()}
 function stopWeb(){webEl.pause()}
 webEl.onended=()=>{if(playing&&src[mode].type=='web')skip(1)};
 webEl.onerror=()=>{if(playing&&src[mode].type=='web'&&webEl.src){$('subTxt').textContent='Brano non disponibile, passo al successivo';setTimeout(()=>skip(1),1500)}};
@@ -424,10 +460,10 @@ function showIdle(){if(playing)return;if(mode=='relax'){$('bigTxt').textContent=
   else{$('bigTxt').textContent=$('useInt').checked?fmt(+$('work').value):$('bpm').value+' BPM';$('subTxt').textContent=(src.gym.type=='web'?WEB.gym[src.gym.i].t:src.gym.type=='file'?mine.gym[src.gym.i]?.name:STYLES[style].name)+' · premi play per iniziare'}}
 
 /* ---------- transport ---------- */
-const ICON_PLAY='<path d="M7 4l14 8-14 8z"/>',ICON_STOP='<rect x="6" y="6" width="12" height="12" rx="2"/>';
+const ICON_PAUSE='<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',ICON_PLAY='<path d="M7 4l14 8-14 8z"/>',ICON_STOP='<rect x="6" y="6" width="12" height="12" rx="2"/>';
 async function start(){
   initAudio();try{await ctx.resume()}catch(e){}
-  playing=true;$('playIcon').innerHTML=ICON_STOP;$('playBtn').setAttribute('aria-label','Ferma');
+  playing=true;$('playIcon').innerHTML=ICON_PAUSE;$('playBtn').setAttribute('aria-label','Ferma');
   startSource();if(mode=='relax'){T.start=performance.now();startTimer()}else startIntervals()
   try{if(navigator.wakeLock)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}
   cancelAnimationFrame(tick);loop();
@@ -441,6 +477,36 @@ $('useInt').onchange=()=>{if(playing&&mode=='gym'){if($('useInt').checked)startI
 function setMode(m){if(m==mode)return;const was=playing;if(playing)stop();mode=m;document.documentElement.dataset.mode=m;
   $('mRelax').setAttribute('aria-pressed',m=='relax');$('mGym').setAttribute('aria-pressed',m=='gym');showIdle();if(was)start()}
 $('mRelax').onclick=()=>setMode('relax');$('mGym').onclick=()=>setMode('gym');
+
+/* ---------- now playing ---------- */
+function nowInfo(m=mode){const s=src[m];
+  if(s.type=='web'){const w=WEB[m][s.i];return{t:w.t,a:'Kevin MacLeod · '+w.a,el:webEl,d:w.d}}
+  if(s.type=='file'){const f=mine[m][s.i];return{t:f?f.name:'',a:'La mia canzone',el:audioEl}}
+  const L=m=='relax'?MOODS[mood]:STYLES[style];return{t:L.name,a:'Suono generato · '+L.d,el:null}}
+let lastNow='';
+function updateNow(){const n=nowInfo(),key=mode+n.t+playing;
+  const el=n.el,cur=el&&playing?el.currentTime||0:0,dur=el&&isFinite(el.duration)&&el.duration?el.duration:(n.d||0);
+  $('tCur').textContent=n.el?fmt(cur):(playing?'dal vivo':'');$('tDur').textContent=n.el?fmt(dur):'';
+  $('mProg').style.width=(dur&&n.el?Math.min(100,cur/dur*100):0)+'%';
+  if(key==lastNow)return{n,p:dur&&n.el?cur/dur:0};lastNow=key;
+  $('nowT').textContent=$('mT').textContent=n.t;$('nowA').textContent=$('mA').textContent=n.a;
+  $('nowCov').style.background=$('mCov').style.background=covBg(n.t);
+  $('mIcon').innerHTML=playing?ICON_PAUSE:ICON_PLAY;$('mPlay').setAttribute('aria-label',playing?'Ferma':'Avvia');
+  return{n,p:dur&&n.el?cur/dur:0}}
+const wcv=$('wcv'),wg=wcv.getContext('2d');let WW=0,WH=0;
+const wro=new ResizeObserver(()=>{const d=devicePixelRatio||1;WW=wcv.clientWidth;WH=wcv.clientHeight;wcv.width=WW*d;wcv.height=WH*d;wg.setTransform(d,0,0,d,0,0)});wro.observe(wcv);
+function drawWave(t){const {n,p}=updateNow();wg.clearRect(0,0,WW,WH);if(!WW)return;
+  const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--acc').trim(),mute=cs.getPropertyValue('--line').trim();
+  const bw=3,gap=2,N=Math.floor(WW/(bw+gap));let s=hsh(n.t)||1;const live=!n.el;
+  for(let i=0;i<N;i++){s=s*16807%2147483647;const r=s/2147483647;
+    const env=.35+.65*Math.sin(Math.PI*(i+1)/(N+1))**.5;let h=(.25+.75*r)*env;
+    if(live&&playing)h=.2+.6*Math.abs(Math.sin(i*.35+t*2.5))*(.5+.5*r);
+    const bh=Math.max(3,h*WH*.92),x=i*(bw+gap),y=WH/2-bh/2;
+    wg.fillStyle=(!live&&i/N<p)||(live&&playing)?acc:mute;wg.fillRect(x,y,bw,bh)}}
+function seek(e){const n=nowInfo();if(!n.el||!playing||!isFinite(n.el.duration))return;const r=$('wave').getBoundingClientRect();n.el.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*n.el.duration}
+$('wave').addEventListener('pointerdown',seek);
+$('wave').addEventListener('keydown',e=>{const n=nowInfo();if(!n.el||!playing)return;if(e.key=='ArrowRight')n.el.currentTime+=10;if(e.key=='ArrowLeft')n.el.currentTime-=10});
+$('mPlay').onclick=()=>$('playBtn').click();$('mPrev').onclick=()=>skip(-1);$('mNext').onclick=()=>skip(1);
 
 /* ---------- visuals ---------- */
 const cv=$('cv'),g2=cv.getContext('2d');let W=0,H=0,data=new Uint8Array(256);
@@ -469,7 +535,7 @@ function draw(ts){
       g2.fillStyle=i%7==3?acc2:acc;g2.globalAlpha=.35+v*.65;g2.fillRect(i*bw+2,H*.7-h,bw-4,h);g2.globalAlpha=.15;g2.fillRect(i*bw+2,H*.7+4,bw-4,h*.35)}
     g2.globalAlpha=1;
   }
-  requestAnimationFrame(draw);
+  drawWave(t);requestAnimationFrame(draw);
 }
 renderLists();showIdle();requestAnimationFrame(draw);
 }
